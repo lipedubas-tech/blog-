@@ -11,7 +11,7 @@ test("o pacote de leitura contém exclusivamente recursos públicos identificado
     assert.ok(f.parentPath.endsWith("assets"));
     assert.match(
       f.name,
-      /^(components|dom|reader|experiment|inline)\.js$|^style\.css$|^horizonte\.webp$/,
+      /^(landscapes|components|dom|reader|experiment|inline)\.js$|^style\.css$|^(horizonte|relevo)\.webp$/,
     );
   }
   const page = readFileSync("src/pages/index.astro", "utf8");

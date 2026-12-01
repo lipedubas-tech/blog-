@@ -1,3 +1,4 @@
+import { landscapes } from "./landscapes.js";
 import { el, button, block, titleOf } from "./dom.js";
 const $ = (s) => document.querySelector(s),
   origin = document.documentElement.dataset.api || location.origin;
@@ -34,23 +35,7 @@ const prefs = (key, value) => {
 document.body.classList.toggle("dark", prefs("dark") === "true");
 $("#appearance").onclick = () =>
   prefs("dark", document.body.classList.toggle("dark"));
-function sky() {
-  const h = $(".hero");
-  h.style.setProperty("--sky", 30 + Math.random() * 40 + "%");
-  h.style.setProperty("--zoom", (1.02 + Math.random() * 0.06).toFixed(2));
-}
-sky();
-$("#sky").onclick = sky;
-$(".hero").onpointermove = (e) => {
-  if (
-    e.pointerType === "mouse" &&
-    !matchMedia("(prefers-reduced-motion:reduce)").matches
-  )
-    $(".hero").style.setProperty(
-      "--sky",
-      38 + (24 * e.clientX) / innerWidth + "%",
-    );
-};
+const scenes = landscapes();
 function library() {
   const group = $("#filters");
   group.replaceChildren();
@@ -413,11 +398,12 @@ try {
   document.body.dataset.spacing = d.spacing || "normal";
   document.body.dataset.motion = d.motion || "suave";
   if (d.cover) {
-    $(".hero img").src = origin + "/api/public/media/" + d.cover;
-    $(".hero img").alt = "Capa escolhida pelo autor";
+    scenes.cover(origin + "/api/public/media/" + d.cover);
   }
   $('nav a[href="#arquivo"]').textContent = d.archiveLabel || "Arquivo";
   $('nav a[href="#rede"]').textContent = d.graphLabel || "Constelação";
+  $(".mark-archive span").textContent = d.archiveLabel || "Arquivo";
+  $(".mark-graph span").textContent = d.graphLabel || "Constelação";
   const order =
     d.order ||
     (d.layout === "arquivo"
