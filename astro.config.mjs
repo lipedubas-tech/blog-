@@ -1,2 +1,6 @@
-import {defineConfig} from 'astro/config';
-export default defineConfig({base:process.env.BASE_PATH || '/',output:'static',devToolbar:{enabled:false}});
+import { defineConfig } from "astro/config";
+export default defineConfig({
+  base: process.env.BASE_PATH || "/",
+  output: "static",
+  devToolbar: { enabled: false },
+});

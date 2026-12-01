@@ -1,0 +1,60 @@
+import { test, expect } from "@playwright/test";
+import { fixture } from "./support.mjs";
+import { blank } from "../server/model.mjs";
+test("percurso da rede, backlinks, fragmento sem título, isolamento do componente e teclado", async ({
+  page,
+}) => {
+  const f = await fixture(),
+    cookie = await f.sign(),
+    priv = (p, m, b) => f.request("/api/private/" + p, m, b, cookie);
+  try {
+    const make = async (text, links = [], extra = false) => {
+      const id = (await (await priv("docs", "POST", {})).json()).id,
+        d = blank();
+      d.blocks[0].text = text;
+      d.links = links;
+      d.topic = "Filosofia";
+      if (extra)
+        d.blocks.push({
+          ...blank().blocks[0],
+          type: "Experimento",
+          text: "<details><summary>Explorar</summary><p>Uma hipótese</p></details>",
+        });
+      await priv("docs/" + id, "PUT", { rev: 1, data: d });
+      await priv("docs/" + id + "/publish", "POST", { rev: 2, confirm: true });
+      return id;
+    };
+    const first = await make("Um ponto de partida"),
+      second = await make("Uma resposta", [first], true);
+    await page.goto(f.base + "/#rede");
+    await expect(page.locator("#network svg circle")).toHaveCount(2);
+    await expect(page.locator("#network svg line")).toHaveCount(1);
+    await page
+      .locator("#network ul")
+      .getByRole("link", { name: "Uma resposta" })
+      .click();
+    await expect(page).toHaveURL(new RegExp(second + "$"));
+    const frame = page.frameLocator("#reader iframe");
+    await frame.getByText("Explorar").click();
+    await expect(frame.getByText("Uma hipótese")).toBeVisible();
+    await expect(page.locator("#reader iframe")).toHaveAttribute("sandbox", "");
+    await page
+      .locator("#reader > ul")
+      .getByRole("link", { name: "Um ponto de partida" })
+      .click();
+    await expect(page).toHaveURL(new RegExp(first + "$"));
+    await expect(
+      page.getByRole("heading", { name: "Respostas a este texto" }),
+    ).toBeVisible();
+    await page
+      .locator("#reader summary")
+      .filter({ hasText: "Constelação deste texto" })
+      .focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#reader svg.graph")).toBeVisible();
+    await page.getByRole("button", { name: "Modo imersivo" }).click();
+    await expect(page.locator("header")).toBeHidden();
+  } finally {
+    await f.close();
+  }
+});
