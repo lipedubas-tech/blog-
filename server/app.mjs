@@ -26,7 +26,7 @@ import {
 const root = fileURLToPath(new URL("../", import.meta.url)),
   token = () => randomBytes(32).toString("hex"),
   hash = (s) => createHash("sha256").update(s).digest("hex");
-export function createApp(env = process.env) {
+export function createApp(env = process.env, remoteFetch = fetch) {
   const app = express(),
     origin = new URL(env.ADMIN_ORIGIN || "http://localhost:4322").origin,
     publicOrigin = new URL(env.PUBLIC_ORIGIN || origin).origin;
@@ -194,10 +194,14 @@ export function createApp(env = process.env) {
       "GitHub indisponível",
       503,
     );
-    const state = token();
+    const state = token(),
+      verifier = token();
+    res.cookie("verifier", verifier, { ...cookie, maxAge: 600000 });
     res.cookie("oauth", state, { ...cookie, maxAge: 600000 });
     const params = new URLSearchParams({
       client_id: env.GITHUB_CLIENT_ID,
+      code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+      code_challenge_method: "S256",
       redirect_uri: origin + "/auth/callback",
       state,
     });
@@ -205,12 +209,15 @@ export function createApp(env = process.env) {
   });
   app.get("/auth/callback", async (req, res) => {
     check(
-      req.query.state && req.query.state === cookies(req).oauth,
+      req.query.state &&
+        req.query.state === cookies(req).oauth &&
+        /^[0-9a-f]{64}$/.test(cookies(req).verifier || ""),
       "Autorização expirada",
       403,
     );
     res.clearCookie("oauth", cookie);
-    const r = await fetch("https://github.com/login/oauth/access_token", {
+    res.clearCookie("verifier", cookie);
+    const r = await remoteFetch("https://github.com/login/oauth/access_token", {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -220,12 +227,13 @@ export function createApp(env = process.env) {
         client_id: env.GITHUB_CLIENT_ID,
         client_secret: env.GITHUB_CLIENT_SECRET,
         code: req.query.code,
+        code_verifier: cookies(req).verifier,
         redirect_uri: origin + "/auth/callback",
       }),
     });
     const { access_token } = await r.json();
     check(access_token, "Autorização recusada", 403);
-    const account = await fetch("https://api.github.com/user", {
+    const account = await remoteFetch("https://api.github.com/user", {
       headers: {
         Authorization: "Bearer " + access_token,
         "User-Agent": "Fel-dubas",
@@ -327,6 +335,30 @@ export function createApp(env = process.env) {
       ).map((v) => ({ ...v, data: JSON.parse(v.data) })),
     ),
   );
+  app.delete("/api/private/docs/:id/history/:rev", (req, res) => {
+    const id = req.params.id,
+      rev = Number(req.params.rev);
+    check(Number.isSafeInteger(rev));
+    check(
+      !get("SELECT 1 FROM docs WHERE id=? AND rev=?", id, rev) &&
+        !get("SELECT 1 FROM releases WHERE id=? AND rev=?", id, rev),
+      "Substitua ou retire a revisão em uso antes de excluí-la",
+      409,
+    );
+    atomic(db, () => {
+      run("DELETE FROM public_history WHERE id=? AND rev=?", id, rev);
+      check(
+        run("DELETE FROM history WHERE id=? AND rev=?", id, rev).changes,
+        "Revisão ausente",
+        404,
+      );
+    });
+    res.sendStatus(204);
+  });
+  app.delete("/api/private/templates/:id", (req, res) => {
+    run("DELETE FROM templates WHERE id=?", req.params.id);
+    res.sendStatus(204);
+  });
   app.delete("/api/private/docs/:id", (req, res) => {
     run("DELETE FROM docs WHERE id=?", req.params.id);
     res.sendStatus(204);
@@ -782,7 +814,7 @@ export function createApp(env = process.env) {
     );
     const endpoint = new URL(env.AI_URL);
     check(endpoint.protocol === "https:");
-    const response = await fetch(endpoint, {
+    const response = await remoteFetch(endpoint, {
       method: "POST",
       redirect: "error",
       signal: AbortSignal.timeout(45000),
@@ -805,12 +837,9 @@ export function createApp(env = process.env) {
   app.use(express.static(root + "dist"));
   app.use((err, req, res, next) => {
     const code = Number(err.status) || 500;
-    res
-      .status(code)
-      .json({
-        error:
-          code === 500 ? "Falha interna" : String(err.message).slice(0, 180),
-      });
+    res.status(code).json({
+      error: code === 500 ? "Falha interna" : String(err.message).slice(0, 180),
+    });
   });
   return { app, db, tick };
 }

@@ -1,3 +1,4 @@
+import { simulationDefaults, calculate } from "./components.js";
 import { inline } from "./inline.js";
 import { experiment } from "./experiment.js";
 export function el(tag, text, attrs = {}) {
@@ -56,6 +57,36 @@ export function block(b, media) {
         n.append(diagram);
       }
       break;
+    case "Simulação": {
+      const config = b.params || simulationDefaults;
+      n = el("figure");
+      const x = el("input", null, {
+          type: "range",
+          min: config.min,
+          max: config.max,
+          step: (config.max - config.min) / 100,
+          value: config.min,
+          "aria-label": "Variável x",
+        }),
+        output = el("output");
+      const paint = () => {
+        const v = Number(x.value);
+        output.textContent =
+          "x = " +
+          v.toLocaleString("pt-BR") +
+          " · y = " +
+          calculate(config, v).toLocaleString("pt-BR");
+      };
+      x.oninput = paint;
+      paint();
+      n.append(
+        el("figcaption", b.text || "Simulação linear"),
+        el("p", "y = " + config.initial + " + (" + config.rate + " × x)"),
+        x,
+        output,
+      );
+      break;
+    }
     case "Experimento":
       n = el("iframe", null, {
         sandbox: "",

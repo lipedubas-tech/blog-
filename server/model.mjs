@@ -8,16 +8,11 @@ export const kinds = [
   "Projeto",
   "Página",
 ];
-export const types = [
-  "Texto",
-  "Título",
-  "Nota",
-  "Imagem",
-  "Galeria",
-  "Link",
-  "Diagrama",
-  "Experimento",
-];
+import {
+  types,
+  registry,
+  simulationDefaults,
+} from "../public/assets/components.js";
 export const defaults = {
   name: "Fel.dubas",
   intro: "Um arquivo de pensamentos em movimento.",
@@ -104,7 +99,24 @@ export function clean(d) {
         /^https?:\/\//i.test(href) && URL.canParse(href),
         "Use uma URL HTTP ou HTTPS.",
       );
-    return { id: b.id, type, text, href, media };
+    check(
+      (b.version ?? 1) === registry[type],
+      "Versão de componente incompatível",
+    );
+    const out = { id: b.id, version: registry[type], type, text, href, media };
+    if (type === "Simulação") {
+      const params = { ...simulationDefaults, ...b.params };
+      out.params = {};
+      for (const k of Object.keys(simulationDefaults)) {
+        check(
+          Number.isFinite(params[k]) && Math.abs(params[k]) <= 1000000,
+          "Parâmetro fora da faixa",
+        );
+        out.params[k] = params[k];
+      }
+      check(params.max > params.min, "O máximo deve superar o mínimo");
+    }
+    return out;
   });
   check(new Set(blocks.map((b) => b.id)).size === blocks.length);
   return {

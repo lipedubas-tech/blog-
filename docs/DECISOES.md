@@ -1,0 +1,31 @@
+# Decisões de implementação
+
+A especificação original está preservada na raiz. As decisões a seguir distinguem o que funciona neste repositório do que exige uma conta ou infraestrutura permanente.
+
+| Decisão | Fundamentação e consequência |
+|---|---|
+| Astro para a interface pública estática; módulos JavaScript nativos no leitor e no editor | O build produz HTML, CSS, módulos e a gravura. O editor de blocos usa DOM nativo, HTML semântico e eventos de entrada. React, Tiptap e Cytoscape eram candidatos. A solução implementada usa blocos tipados em tempo de execução, edição direta, SVG e alternativa textual. O site usa o compilador Astro; os módulos da aplicação são JavaScript e não passaram por um verificador estático TypeScript. |
+| Servidor Node, SQLite e imagens dentro do banco | Foi possível ensaiar publicação, restauração consistente de texto e mídia e operação local sem criar contas. O processo único exige disco persistente privado. RLS de Postgres não se aplica; só o backend abre o arquivo. A autorização da API e o acesso ao volume constituem a fronteira de segurança. Um serviço de contêiner com disco efêmero perderia o acervo em substituições. |
+| Projeção publicada consultada em tempo de leitura | A aprovação congela o documento em uma tabela própria. O servidor filtra as relações pelos IDs públicos e verifica as referências de mídia. Retiradas valem na consulta seguinte. Uma indisponibilidade do serviço impede ler o acervo. O shell estático continua carregando; a aplicação informa a falha. Não há snapshots de escritos no histórico público do Git nem páginas individuais indexáveis com o artigo inteiro no HTML. |
+| Um autor, sem cadastro aberto | Hash scrypt, cookie HttpOnly de 30 dias, HTTPS em produção e sessões revogáveis no servidor. OAuth usa ID numérico do proprietário, state e PKCE. Não foi implementada recuperação de senha por e-mail. O proprietário pode recuperar acesso no host. |
+| Comentários imediatos com pseudonimização operacional | Texto é inserido no DOM como texto; o servidor valida âncoras e respostas, limita frequência e quantidade de links. O identificador HMAC derivado do endereço de rede permite bloqueio. Ele é pseudônimo e pode afetar pessoas em rede compartilhada. Provedores e proxy podem manter logs próprios; revisar sua retenção antes de lançar. |
+| Editor e componentes versionados | A lista em `public/assets/components.js` associa forma a versão. Componentes importados aceitam HTML declarativo revisto; o servidor filtra a marcação antes da publicação, o navegador reconstrói os elementos permitidos e a prévia usa iframe sem privilégios. Simulações lineares usam controles da aplicação com números validados. Código JavaScript arbitrário de terceiros exige uma extensão revisada por PR. |
+| Serviços externos opcionais | SMTP e IA só aparecem como disponíveis quando configurados. A licença do software, o acesso ao provedor e eventual franquia gratuita são decisões distintas. O ateliê e o leitor funcionam sem IA. A integração Codex usa exportação e revisão explícita de trecho. |
+| Arte e direitos | A paisagem foi criada proceduralmente para o projeto. As oito imagens recebidas servem de referência. A reprodução pública delas depende de licença e autorização. O código aguarda escolha de licença pelo proprietário; `UNLICENSED` evita atribuir permissão de redistribuição que ele ainda não especificou. |
+
+## Viabilidade e quotas consultadas em 1º de dezembro de 2026
+
+| Serviço ou recurso | Limite relevante | Consequência |
+|---|---|---|
+| GitHub Pages Free | Repositórios públicos elegíveis; site publicado de até 1 GB; limite flexível de 100 GB de banda por mês; implantação de até 10 minutos. O limite flexível de 10 builds/h tem exceção para workflow próprio de Actions. | O repositório é público. Pages serve a interface; edição autenticada e banco exigem outro host. |
+| Supabase Free, avaliado | 500 MB de banco, 1 GB de armazenamento de arquivos, 5 GB de tráfego de saída, pausa após uma semana de inatividade e sem backup automático incluído. | Alternativa para uma migração futura. Seria necessário portar o modelo, políticas, armazenamento e autenticação, além de provisionar o projeto. |
+| Resend como possível transporte SMTP | Plano transacional gratuito divulgado com 100 envios/dia e 3.000/mês. O envio a terceiros requer configuração de remetente/domínio adequado. | O limite local deve respeitar a quota disponível, inclusive uso por outros aplicativos. Um domínio futuro continua opcional se o proprietário já tiver outro transporte autorizado. |
+| Host privado e backup | Capacidade depende do volume, memória e uptime do host escolhido. A conversão limita a entrada a 8 MB e 24 milhões de pixels por imagem. O backup criptografado atual usa memória proporcional ao tamanho do banco. | Usar máquina com volume persistente e monitorar crescimento de mídia, espaço para cópia temporária e memória livre. Não há garantia de hospedagem permanente gratuita provisionada. |
+
+Fontes oficiais: [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [GitHub OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps), [Supabase](https://supabase.com/pricing), [SMTP padrão do Supabase](https://supabase.com/docs/guides/auth/auth-smtp), [quotas Resend](https://resend.com/docs/knowledge-base/account-quotas-and-limits) e [domínios de envio](https://resend.com/docs/dashboard/domains/introduction).
+
+## Dependências e manutenção
+
+Nos manifestos instalados, Astro 7.4.13, Express 5.3.0 e sanitize-html 2.18.2 declaram MIT, Nodemailer 10.6.2 declara MIT-0 e Sharp 0.35.6 declara Apache-2.0. O lockfile registra versões e integridade. Bibliotecas nativas distribuídas com Sharp têm avisos próprios, que acompanham sua distribuição. Antes de uma redistribuição, conservar os avisos aplicáveis. As fontes tipográficas da interface são locais ao dispositivo.
+
+Durante o desenvolvimento, a auditoria identificou avisos nas versões inicialmente instaladas de Astro, Sharp e Nodemailer. As três foram atualizadas, seguidas de novo build, testes e auditoria. O resultado descreve a base de avisos conhecida no momento da execução. Aceitar contribuições por PR e reexecutar CI após atualizações.

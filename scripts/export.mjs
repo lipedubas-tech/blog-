@@ -12,7 +12,14 @@ mkdirSync(join(destination, "media"), { mode: 0o700 });
 try {
   db.exec("BEGIN");
   const records = { schemaVersion: 1 };
-  for (const table of ["docs", "history", "releases", "designs", "templates"])
+  for (const table of [
+    "docs",
+    "history",
+    "releases",
+    "designs",
+    "templates",
+    "public_history",
+  ])
     records[table] = db
       .prepare("SELECT * FROM " + table)
       .all()

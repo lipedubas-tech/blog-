@@ -48,17 +48,8 @@ let space,
   conflict = false,
   undo = [],
   redo = [];
-const copy = structuredClone,
-  types = [
-    "Texto",
-    "Título",
-    "Imagem",
-    "Galeria",
-    "Link",
-    "Diagrama",
-    "Nota",
-    "Experimento",
-  ];
+import { types, simulationDefaults } from "/shared/components.js";
+const copy = structuredClone;
 function input(value, type = "text") {
   const n = el("input", null, { type });
   n.value = value ?? "";
@@ -219,6 +210,14 @@ function library() {
     bar(
       field("Buscar no acervo privado", query),
       field("Modelo", templates),
+      act("Excluir modelo selecionado", async () => {
+        if (templates.value === "Em branco")
+          throw Error("Escolha um modelo salvo.");
+        if (confirm("Excluir este modelo privado?")) {
+          await api("private/templates/" + templates.value, "DELETE");
+          await navigate("Escritos");
+        }
+      }),
       act("Criar escrito", async () => {
         const r = await api(
           "private/docs",
@@ -365,6 +364,22 @@ function editor() {
       wrap.append(actions);
     }
 
+    if (b.type === "Simulação") {
+      b.params ??= { ...simulationDefaults };
+      const fields = el("div", null, { class: "grid" });
+      for (const [key, label] of Object.entries({
+        min: "Mínimo de x",
+        max: "Máximo de x",
+        rate: "Variação por unidade",
+        initial: "Valor inicial",
+      })) {
+        const n = input(b.params[key], "number");
+        n.step = "any";
+        n.oninput = () => mark(() => (b.params[key] = n.valueAsNumber));
+        fields.append(field(label, n));
+      }
+      wrap.append(fields);
+    }
     if (b.type === "Experimento") {
       const imported = input("", "file");
       imported.accept = ".html,.htm,.txt";
@@ -520,6 +535,25 @@ function editor() {
             bar(
               el("span", "r" + r.rev + " · " + r.at),
               act("Ver revisão", () => area.append(preview(r.data))),
+              ...(r.rev !== doc.rev && r.rev !== doc.published
+                ? [
+                    act("Excluir revisão", async () => {
+                      if (
+                        confirm(
+                          "Excluir esta revisão do banco e do histórico público?",
+                        )
+                      ) {
+                        await api(
+                          "private/docs/" + doc.id + "/history/" + r.rev,
+                          "DELETE",
+                        );
+                        await reload();
+                        editor();
+                        status("Revisão excluída do banco atual.");
+                      }
+                    }),
+                  ]
+                : []),
               act("Restaurar r" + r.rev, () => {
                 mark(() => (doc.data = copy(r.data)));
                 editor();

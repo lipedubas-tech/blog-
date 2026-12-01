@@ -3,21 +3,24 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scryptSync, randomBytes } from "node:crypto";
 import { createApp } from "../server/app.mjs";
-export async function fixture(port = 0, options = {}) {
+export async function fixture(port = 0, options = {}, remoteFetch) {
   const dir = mkdtempSync(join(tmpdir(), "fel-test-")),
     password = randomBytes(24).toString("hex"),
     email = "owner@example.invalid",
     salt = "test-only";
   const origin = "http://127.0.0.1:" + (port || 4322),
     dbPath = join(dir, "private.sqlite");
-  const { app, db, tick } = createApp({
-    ADMIN_ORIGIN: origin,
-    DB_PATH: dbPath,
-    OWNER_EMAIL: email,
-    OWNER_PASSWORD_HASH:
-      salt + "." + scryptSync(password, salt, 64).toString("hex"),
-    ...options,
-  });
+  const { app, db, tick } = createApp(
+    {
+      ADMIN_ORIGIN: origin,
+      DB_PATH: dbPath,
+      OWNER_EMAIL: email,
+      OWNER_PASSWORD_HASH:
+        salt + "." + scryptSync(password, salt, 64).toString("hex"),
+      ...options,
+    },
+    remoteFetch,
+  );
   const server = await new Promise((resolve) => {
     const s = app.listen(port, "127.0.0.1", () => resolve(s));
   });
