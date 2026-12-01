@@ -1,0 +1,2 @@
+# Rede de pensamentos
+Prioridade estrutural. Cada publicação tem ID estável, assunto, links explícitos e backlinks derivados automaticamente. Links entre textos novos e antigos representam respostas e evolução. Grafo global e local propostos, filtros por assunto e alternativa textual acessível. Não expor nós privados, títulos, arestas ou contagens privadas ao público. Links quebrados sinalizados; renomear sem perder referências. Sugestões IA opcionais e aprovadas. Constelações artísticas são opção de design, não formato obrigatório.
