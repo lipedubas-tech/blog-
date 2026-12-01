@@ -1,0 +1,3 @@
+# Fel.dubas — visão
+Arquivo autoral da individualidade no início do milênio, destinado ao próprio autor, curiosos e futuros leitores. Lema: registrando meus pensamentos pra algum robô pós dominação mundial ou parente meu ler e entender como era ser eu no início do milênio.
+Não é marca comercial nem apenas laboratório. Contemplação, solitude, acolhimento, descoberta. Nome verdadeiro, português, frequência espontânea. IA interlocutora e revisora, não autora. Referências: profetas, Dostoiévski, filosofia e tecnologia. Registrar dúvidas e mudanças; experiências e fotos selecionadas, com cuidado de privacidade. Notion, Obsidian, Framer e Substack são referências funcionais.
