@@ -1,0 +1,41 @@
+{
+  "name": "fel-dubas",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node --env-file-if-exists=.env server/start.mjs",
+    "build": "astro build",
+    "lint": "eslint server scripts tests studio public/assets playwright.config.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lipedubas-tech/blog-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/lipedubas-tech/blog-/issues"
+  },
+  "homepage": "https://github.com/lipedubas-tech/blog-#readme",
+  "dependencies": {
+    "astro": "6.4.8",
+    "express": "5.3.0",
+    "nodemailer": "8.0.11",
+    "sharp": "0.34.5"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "eslint": "9.39.5",
+    "globals": "17.15.0",
+    "prettier": "3.10.1"
+  }
+}
