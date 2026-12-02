@@ -1,6 +1,6 @@
 # Relatório de implementação e aceite
 
-Status em 1º de dezembro de 2026: implementação em branch de revisão, com verificação local e CI. O lançamento em produção e o aceite editorial continuam pendentes. A gravura da abertura é original. Os escritos usados nos ensaios automatizados são fictícios e os bancos correspondentes são temporários.
+Status em 1º de dezembro de 2026: implementação em branch de revisão, com verificação local e CI. O lançamento em produção e o aceite editorial continuam pendentes. A edição solar da abertura incorpora recortes das referências fornecidas. Os escritos usados nos ensaios automatizados são fictícios e os bancos correspondentes são temporários.
 
 ## Cobertura do roteiro e dos critérios
 
@@ -14,7 +14,7 @@ Status em 1º de dezembro de 2026: implementação em branch de revisão, com ve
 | Experimentos e IA | Registro versionado, importação declarativa revisada, renderização restrita, simulação paramétrica e modelos reutilizáveis. O teste do adaptador confirma que a autorização é obrigatória e só o trecho selecionado segue para o provedor. | Nenhuma chamada a modelo comercial foi necessária. Qualidade de resposta e fontes dependem do provedor autorizado; o editor permite revisar antes de aplicar. |
 | Continuidade e deploy | Backup diário criptografado, validação de integridade, restauração em outro arquivo, exportação de mídia e texto e instruções de sucessão. Workflows separados de CI e publicação manual no Pages. | O ensaio de backup e restauração usou dados temporários. Falta verificar retenção externa no host permanente e executar o primeiro deploy integrado. |
 
-## Verificações executadas
+## Verificações da implementação inicial
 
 | Comando ou inspeção | Resultado |
 |---|---|
@@ -33,8 +33,10 @@ Hospedar o processo Node em origem HTTPS com disco persistente e cópia externa 
 
 O procedimento completo está no [guia de operação](OPERACAO.md). O [PR de implementação](https://github.com/lipedubas-tech/blog-/pull/1) reúne os commits e resultados de CI.
 
-## Capturas do ensaio
+## Revisão da edição solar
 
-A mesma abertura, com acervo vazio, capturada nos navegadores de teste desktop e celular.
+O ensaio visual local exercitou a página no Chrome com janelas de 1440 × 900, 820 × 1180, 390 × 844 e 320 × 690. Para esta inspeção foram usadas respostas locais controladas do acervo vazio e de três escritos fictícios ligados entre si. A revisão percorreu a lupa, o filtro por assunto, os pontos do mapa, a leitura e o tema escuro. O texto e as fotos privadas do autor ficam fora do ensaio.
 
-![Abertura do Fel.dubas em desktop e celular](verificacao-visual.webp)
+O Playwright do projeto repete os percursos de leitura com o build Astro e bancos SQLite temporários. A suíte da paisagem verifica o tamanho de imagem escolhido pelo navegador, o carregamento sob demanda da lupa, o retorno de foco, a navegação por toque e o movimento reduzido. Também verifica a capa, a ordem, o rótulo da rede e a opção estática gravados no ateliê. O teste do pacote confere os caminhos individuais dos recursos públicos.
+
+[Capturas de desktop e celular, referências e crítica da composição](../design/IDENTIDADE-VISUAL.md).

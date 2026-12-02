@@ -28,7 +28,7 @@ export const defaults = {
   align: "esquerda",
   spacing: "normal",
   motion: "suave",
-  order: ["inicio", "arquivo", "rede"],
+  order: ["inicio", "rede", "arquivo"],
 };
 export const uuid = (v) =>
   typeof v === "string" &&

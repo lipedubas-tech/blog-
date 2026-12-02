@@ -29,6 +29,15 @@ test("percurso da rede, backlinks, fragmento sem título, isolamento do componen
     await page.goto(f.base + "/#rede");
     await expect(page.locator("#network svg circle")).toHaveCount(2);
     await expect(page.locator("#network svg line")).toHaveCount(1);
+    const nodes = page.locator("#network svg a");
+    await nodes.first().focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(nodes.nth(1)).toBeFocused();
+    await expect(page.locator("#network line.connected")).toHaveCount(1);
+    await page.locator("#topic").selectOption("Filosofia");
+    await expect(page).toHaveURL(/assunto=Filosofia#rede$/);
+    await page.reload();
+    await expect(page.locator("#topic")).toHaveValue("Filosofia");
     await page
       .locator("#network ul")
       .getByRole("link", { name: "Uma resposta" })
@@ -52,6 +61,7 @@ test("percurso da rede, backlinks, fragmento sem título, isolamento do componen
       .focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("#reader svg.graph")).toBeVisible();
+    await expect(page.locator(".reading-return")).toHaveAttribute("href", "#rede");
     await page.getByRole("button", { name: "Modo imersivo" }).click();
     await expect(page.locator("header")).toBeHidden();
   } finally {

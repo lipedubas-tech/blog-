@@ -1,3 +1,4 @@
+import { constellation } from "./constellation.js";
 import { landscapes } from "./landscapes.js";
 import { el, button, block, titleOf } from "./dom.js";
 const $ = (s) => document.querySelector(s),
@@ -18,6 +19,7 @@ const api = async (path, payload) => {
   return r.status === 204 ? null : r.json();
 };
 let posts = [],
+  unavailable = false,
   filter = "Todos",
   previous = null,
   current = null,
@@ -32,17 +34,27 @@ const prefs = (key, value) => {
     localStorage.setItem(key, value);
   } catch {}
 };
-document.body.classList.toggle("dark", prefs("dark") === "true");
-$("#appearance").onclick = () =>
-  prefs("dark", document.body.classList.toggle("dark"));
+function appearance(dark) {
+  document.body.classList.toggle("dark", dark);
+  $("#appearance").setAttribute("aria-pressed", String(dark));
+  $("meta[name=theme-color]").content = dark ? "#172437" : "#f5efdf";
+}
+appearance(prefs("dark") === "true");
+$("#appearance").onclick = () => {
+  const dark = !document.body.classList.contains("dark");
+  appearance(dark);
+  prefs("dark", dark);
+};
 const scenes = landscapes();
 function library() {
   const group = $("#filters");
   group.replaceChildren();
+  group.hidden = !posts.length;
   for (const kind of ["Todos", ...new Set(posts.map((d) => d.kind))]) {
     const b = button(kind, () => {
       filter = kind;
       library();
+      Array.from(group.children).find((child) => child.textContent === kind)?.focus();
     });
     b.setAttribute("aria-pressed", String(filter === kind));
     group.append(b);
@@ -71,82 +83,17 @@ function library() {
     list.append(
       el(
         "p",
-        posts.length
+        unavailable ? "Não foi possível carregar os escritos." : posts.length
           ? "Nenhum texto corresponde à busca."
           : "Nenhuma publicação disponível.",
         { class: "empty" },
       ),
     );
 }
-function graph(local, container) {
-  const items =
-      local ||
-      posts.filter(
-        (d) =>
-          !$("#topic").value ||
-          $("#topic").value === "Todos" ||
-          d.topic === $("#topic").value,
-      ),
-    area = container || $("#network");
-  area.replaceChildren();
-  if (!items.length) {
-    area.append(
-      el(
-        "p",
-        "As conexões aparecem quando há publicações sobre este assunto.",
-        { class: "empty" },
-      ),
-    );
-    return;
-  }
-  const ns = "http://www.w3.org/2000/svg",
-    svg = (tag, attrs) => {
-      const n = document.createElementNS(ns, tag);
-      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-      return n;
-    };
-  const chart = svg("svg", {
-      class: "graph",
-      viewBox: "0 0 700 340",
-      "aria-label": "Mapa de relações",
-      role: "img",
-    }),
-    coords = new Map(),
-    list = el("ul");
-  items.forEach((d, i) => {
-    const angle = (2 * Math.PI * i) / items.length;
-    coords.set(d.id, [
-      350 + 230 * Math.cos(angle),
-      170 + 115 * Math.sin(angle),
-    ]);
-  });
-  for (const d of items) {
-    const [x, y] = coords.get(d.id);
-    for (const id of d.links.filter((id) => coords.has(id))) {
-      const [u, v] = coords.get(id);
-      chart.append(svg("line", { x1: x, y1: y, x2: u, y2: v }));
-    }
-  }
-  for (const d of items) {
-    const [x, y] = coords.get(d.id),
-      a = svg("a", { href: "#texto/" + d.id, "aria-label": titleOf(d) }),
-      t = svg("text", { x, y: y + 21, "text-anchor": "middle" });
-    t.textContent = titleOf(d).slice(0, 22);
-    a.append(svg("circle", { cx: x, cy: y, r: 7 }), t);
-    chart.append(a);
-    const li = el("li");
-    li.append(link(d));
-    const targets = items.filter((p) => d.links.includes(p.id));
-    if (targets.length) {
-      li.append(" responde a ");
-      targets.forEach((p, i) => {
-        if (i) li.append(", ");
-        li.append(link(p));
-      });
-    }
-    list.append(li);
-  }
-  area.append(chart, list);
+function graph(local, container = $("#network")) {
+  const topic = $("#topic").value;
+  const items = local || posts.filter((d) => !topic || d.topic === topic);
+  constellation(items, container, link, unavailable);
 }
 function makeForm(parent, name, inputs, submit) {
   const form = el("form", null, { class: "stack" });
@@ -273,6 +220,7 @@ function route() {
       el("h2", "Publicação indisponível"),
       el("a", "Voltar ao arquivo", { href: "#arquivo" }),
     );
+    reader.focus();
     return;
   }
   current = d.id;
@@ -361,6 +309,10 @@ function route() {
     reader.append(area);
     discussion(d, area, version).catch((e) => msg(e.message));
   }
+  const signature = $("#reader-signature").content.cloneNode(true);
+  signature.querySelector("[data-graph-label]").textContent = $("nav [data-graph-label]").textContent;
+  reader.append(signature);
+  reader.focus({ preventScroll: true });
   reader.scrollIntoView();
 }
 setInterval(() => {
@@ -376,7 +328,14 @@ setInterval(() => {
   }
 }, 1000);
 $("#query").oninput = library;
-$("#topic").onchange = () => graph();
+$("#topic").onchange = () => {
+  const url = new URL(location.href);
+  const topic = $("#topic").value;
+  if (topic) url.searchParams.set("assunto", topic);
+  else url.searchParams.delete("assunto");
+  history.replaceState(history.state, "", url);
+  graph();
+};
 window.addEventListener("hashchange", route);
 $("#privacy").onclose = () => {
   if (location.hash === "#privacidade")
@@ -393,26 +352,30 @@ try {
   document.body.dataset.siteTheme = d.theme;
   document.body.dataset.texture = d.texture;
   document.body.dataset.width = d.width;
-  document.body.style.fontFamily = d.font;
+  document.body.dataset.font = d.font;
   document.body.dataset.align = d.align || "esquerda";
   document.body.dataset.spacing = d.spacing || "normal";
   document.body.dataset.motion = d.motion || "suave";
   if (d.cover) {
     scenes.cover(origin + "/api/public/media/" + d.cover);
   }
-  $('nav a[href="#arquivo"]').textContent = d.archiveLabel || "Arquivo";
-  $('nav a[href="#rede"]').textContent = d.graphLabel || "Constelação";
-  $(".mark-archive span").textContent = d.archiveLabel || "Arquivo";
-  $(".mark-graph span").textContent = d.graphLabel || "Constelação";
+  for (const label of document.querySelectorAll("[data-archive-label]"))
+    label.textContent = d.archiveLabel || "Arquivo";
+  for (const label of document.querySelectorAll("[data-graph-label]"))
+    label.textContent = d.graphLabel || "Constelação";
   const order =
     d.order ||
     (d.layout === "arquivo"
       ? ["arquivo", "inicio", "rede"]
-      : ["inicio", "arquivo", "rede"]);
-  for (const key of [...order].reverse())
-    $("#main").prepend(document.getElementById(key));
+      : ["inicio", "rede", "arquivo"]);
+  const sections = order.map((key) => document.getElementById(key));
+  if (sections.some((section, i) => $("#main").children[i] !== section))
+    $("#main").prepend(...sections);
   for (const t of new Set(posts.map((d) => d.topic).filter(Boolean)))
     $("#topic").append(el("option", t));
+  $("#topic").closest("label").hidden = $("#topic").options.length <= 1;
+  $("#topic").value = new URL(location.href).searchParams.get("assunto") || "";
+  if ($("#topic").selectedIndex < 0) $("#topic").value = "";
   const forms = $("#forms");
   $("#correspondencia").hidden = !data.contact && !data.newsletter;
   if (data.newsletter)
@@ -439,6 +402,7 @@ try {
       (v) => api("contact", v),
     );
 } catch {
+  unavailable = true;
   msg("O serviço do acervo está indisponível.");
 }
 library();

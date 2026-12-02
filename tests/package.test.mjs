@@ -1,19 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { blank, released } from "../server/model.mjs";
 test("o pacote de leitura contém exclusivamente recursos públicos identificados", () => {
-  const files = readdirSync("public", {
-    recursive: true,
-    withFileTypes: true,
-  }).filter((f) => f.isFile());
-  for (const f of files) {
-    assert.ok(f.parentPath.endsWith("assets"));
-    assert.match(
-      f.name,
-      /^(landscapes|components|dom|reader|experiment|inline)\.js$|^style\.css$|^(horizonte|relevo)\.webp$/,
-    );
-  }
+  const files = readdirSync("public", { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative("public/assets", join(entry.parentPath, entry.name)).split(sep).join("/"));
+  assert.deepEqual(files.sort(), [
+    "art/gravura-solar.webp", "art/papel.webp", "art/tigre-em-passo.webp",
+    "art/tigre-em-repouso.webp", "art/travessia-celular.webp", "art/travessia-media.webp",
+    "art/travessia-pequena.webp", "art/travessia.webp", "components.js",
+    "constellation.js", "dom.js", "experiment.js", "horizonte.webp",
+    "inline.js", "landscapes.js", "reader.js", "style.css",
+  ].sort());
   const page = readFileSync("src/pages/index.astro", "utf8");
   assert.doesNotMatch(page, /server\/|DB_PATH|OWNER_EMAIL|private\/|studio\//);
 });

@@ -36,14 +36,6 @@ test("escrever, salvar, confirmar, ler em sessão anônima e retirar", async ({
     await expect(
       anon.getByText("Nenhuma publicação disponível."),
     ).toBeVisible();
-    if (process.env.VISUAL_OUTPUT)
-      await anon.screenshot({
-        path:
-          process.env.VISUAL_OUTPUT +
-          "/home-" +
-          page.viewportSize().width +
-          ".png",
-      });
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Publicar esta revisão" }).click();
     await expect(page.getByRole("status")).toContainText("publicada");

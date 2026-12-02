@@ -1,2 +1,8 @@
 # Direção artística
 Contemplativa, onírica, acolhedora; solitude e curiosidade. Lugar metafórico: a cabeça do autor. Pinturas clássicas, surrealismo, viajante solitário, horizonte, estrelas e cosmos. Home como paisagem explorável, biblioteca e obra mutável, reações ao cursor com equivalente touch e teclado. Menu sempre disponível. Temas por fase e publicação, claro/escuro, textura de papel, ilustrações entre parágrafos e notas laterais responsivas. Tecnologia perceptível sem atrapalhar leitura. Paletas variáveis; ultramarino/ivório/ouro apenas ponto de partida. Referências anteriores em design/IDENTIDADE-VISUAL.md, não vinculantes. Respeitar contraste, reduced-motion, desempenho e direitos de imagens. Não publicar imagens de referência sem autorização/licença.
+
+## Edição solar em revisão
+
+A gravura do sol ocupa a abertura. O cavaleiro e o horizonte compartilham a mesma chapa, com enquadramentos distintos para telas largas e estreitas. A Constelação é a primeira seção depois da paisagem no desenho padrão. As ordens e capas já salvas no ateliê continuam disponíveis. Tigres assinalam a entrada da rede e o retorno da leitura. A lupa, os filtros e as relações em lista têm controles de teclado e toque. A preferência de movimento reduzido e a opção estática do ateliê desativam o deslocamento e a animação da imagem.
+
+As fontes das imagens, decisões de corte e capturas estão na [identidade visual](design/IDENTIDADE-VISUAL.md).

@@ -705,10 +705,11 @@ function design() {
     n.style.maxWidth = d.width === "larga" ? "" : "29rem";
     n.append(el("small", label), el("h3", d.name));
     const hero = el("div", d.intro),
-      archive = el("h3", "O arquivo");
+      archive = el("h3", d.archiveLabel || "Arquivo"),
+      network = el("h3", d.graphLabel || "Constelação");
     hero.style.padding = "2rem 1rem";
     hero.style.background =
-      "linear-gradient(#17263166,#17263199),url(/shared/horizonte.webp) center / cover";
+      "linear-gradient(#17263166,#17263199),url(/shared/art/travessia-media.webp) center / cover";
     hero.style.color = "white";
     hero.style.textAlign = d.align === "centro" ? "center" : "left";
     if (d.cover)
@@ -716,8 +717,10 @@ function design() {
         "linear-gradient(#17263166,#17263199),url(/api/private/media/" +
         d.cover +
         ")";
+    const sections = { inicio: hero, arquivo: archive, rede: network };
+    const order = d.order || (d.layout === "arquivo" ? ["arquivo", "inicio", "rede"] : ["inicio", "rede", "arquivo"]);
     n.append(
-      ...(d.layout === "arquivo" ? [archive, hero] : [hero, archive]),
+      ...order.map((key) => sections[key]),
       el("small", d.footer),
     );
     return n;
@@ -736,7 +739,7 @@ function design() {
     );
   versions.onchange = paint;
   const cover = el("select");
-  cover.append(el("option", "Gravura do horizonte", { value: "" }));
+  cover.append(el("option", "O sol e o viajante", { value: "" }));
   for (const m of space.media)
     cover.append(el("option", m.id, { value: m.id }));
   cover.value = draft.cover || "";
@@ -746,8 +749,8 @@ function design() {
   };
   fields.append(field("Capa da paisagem", cover));
   const orders = [
-    ["inicio", "arquivo", "rede"],
     ["inicio", "rede", "arquivo"],
+    ["inicio", "arquivo", "rede"],
     ["arquivo", "inicio", "rede"],
     ["arquivo", "rede", "inicio"],
     ["rede", "arquivo", "inicio"],
