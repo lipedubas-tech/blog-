@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { fixture } from "./support.mjs";
 import { blank } from "../server/model.mjs";
+
+test.use({ actionTimeout: 10000 });
 test("percurso da rede, backlinks, fragmento sem título, isolamento do componente e teclado", async ({
   page,
 }, testInfo) => {

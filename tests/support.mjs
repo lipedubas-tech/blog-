@@ -54,7 +54,10 @@ export async function fixture(port = 0, options = {}, remoteFetch) {
     request,
     sign,
     close: async () => {
-      await new Promise((r) => server.close(r));
+      const closed = new Promise((resolve) => server.close(resolve));
+      // Chromium can preconnect without sending an HTTP request.
+      server.closeAllConnections();
+      await closed;
       db.close();
       rmSync(dir, { recursive: true, force: true });
     },
