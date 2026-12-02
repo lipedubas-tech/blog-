@@ -40,6 +40,8 @@ A área **Assistente** funciona por trecho. Escolha o bloco, revise o que será 
 
 ## GitHub Pages e hospedagem
 
+O caminho gratuito escolhido para o servidor está em [Hospedagem](HOSPEDAGEM.md): Oracle Cloud Always Free, endereço DuckDNS, Caddy com HTTPS automático e serviço systemd instalados por `deploy/instalar.sh`. Esse servidor já entrega leitura e ateliê no mesmo endereço; o Pages é opcional.
+
 O Pages hospeda a interface estática. O banco, as sessões e a entrega de e-mail precisam de uma instância Node persistente, com volume privado, TLS e um supervisor que reinicie o serviço. Crie o banco no host definitivo usando o fluxo de primeira abertura ou restaure um backup. Use `npm start` como processo principal. A conta de hospedagem, o remetente e o destino externo de backup devem estar sob controle do proprietário.
 
 Após revisão do PR, habilite **Settings → Pages → GitHub Actions**, configure a variável de repositório `PUBLIC_API_ORIGIN` com a origem HTTPS desse servidor e defina nele `PUBLIC_ORIGIN=https://lipedubas-tech.github.io`. No fluxo **Publicar interface no Pages**, selecione a branch principal e confirme com `PUBLICAR`. O preflight verifica a API pública, o CORS e a recusa de leitura administrativa anônima. O artefato enviado contém apenas `dist/`. Use o endereço devolvido ao concluir o job de deploy. Publicações editoriais posteriores atualizam a projeção de leitura no servidor e dispensam um rebuild do shell estático.

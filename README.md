@@ -8,6 +8,7 @@ Use Node.js 24.15 ou superior da série 24, npm e um terminal na raiz do projeto
 
 O repositório contém a interface, os testes e a [edição solar da página inicial](design/IDENTIDADE-VISUAL.md). O acervo começa vazio. O banco editorial e os backups ficam em armazenamento privado.
 
+- [Colocar na internet e abrir no celular](docs/HOSPEDAGEM.md)
 - [Operação, configuração e recuperação](docs/OPERACAO.md)
 - [Decisões técnicas, serviços e limites](docs/DECISOES.md)
 - [Implementação, testes e pendências para lançamento](docs/RELATORIO.md)
