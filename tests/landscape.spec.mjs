@@ -20,6 +20,19 @@ test("edição solar, lupa por teclado e toque, retorno de foco e movimento redu
       ? /travessia-(pequena|celular)\.webp$/ : /travessia(-media)?\.webp$/);
     expect(requests).not.toContain("/assets/art/gravura-solar.webp");
     expect(requests).not.toContain("/assets/relevo.webp");
+    for (const [selector, source] of [
+      [".network-tigers", /\/art\/tigres-de-tinta(?:-256)?\.webp$/],
+      [".library-tigers", /\/art\/tigres-em-ocre(?:-240)?\.webp$/],
+    ]) {
+      const illustration = page.locator(selector);
+      await expect(illustration).toHaveAttribute("loading", "lazy");
+      await illustration.scrollIntoViewIfNeeded();
+      expect(await illustration.evaluate(async (image) => {
+        await image.decode();
+        return image.currentSrc;
+      })).toMatch(source);
+    }
+    await page.evaluate(() => scrollTo(0, 0));
     if (process.env.VISUAL_OUTPUT) {
       mkdirSync(process.env.VISUAL_OUTPUT, { recursive: true });
       await page.screenshot({

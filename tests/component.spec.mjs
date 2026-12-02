@@ -3,7 +3,7 @@ import { fixture } from "./support.mjs";
 import { blank } from "../server/model.mjs";
 test("percurso da rede, backlinks, fragmento sem título, isolamento do componente e teclado", async ({
   page,
-}) => {
+}, testInfo) => {
   const f = await fixture(),
     cookie = await f.sign(),
     priv = (p, m, b) => f.request("/api/private/" + p, m, b, cookie);
@@ -61,9 +61,25 @@ test("percurso da rede, backlinks, fragmento sem título, isolamento do componen
       .focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("#reader svg.graph")).toBeVisible();
-    await expect(page.locator(".reading-return")).toHaveAttribute("href", "#rede");
+    const bookmark = page.locator(".reading-return");
+    await expect(bookmark).toHaveAttribute("href", "#rede");
+    await expect(bookmark.locator("img")).toHaveAttribute("src", /\/art\/tigres-em-ocre-240\.webp$/);
     await page.getByRole("button", { name: "Modo imersivo" }).click();
     await expect(page.locator("header")).toBeHidden();
+    await expect(bookmark.locator("img")).toBeHidden();
+    await page.getByRole("button", { name: "Modo imersivo" }).click();
+    await bookmark.press("Enter");
+    await expect(page.locator("#network-heading")).toBeFocused();
+    const [map, tigers] = await Promise.all([
+      page.locator("#network .star-chart").boundingBox(),
+      page.locator(".network-tigers").boundingBox(),
+    ]);
+    expect(map.x + map.width <= tigers.x + 1 || tigers.y + tigers.height <= map.y + 1).toBe(true);
+    const responseNode = page.locator("#network svg").getByRole("link", { name: "Uma resposta" });
+    if (testInfo.project.use.hasTouch) await responseNode.tap();
+    else await responseNode.press("Enter");
+    await expect(page.locator("#reader h2")).toBeFocused();
+    await expect(page.locator("#reader h2")).toHaveText("Uma resposta");
   } finally {
     await f.close();
   }

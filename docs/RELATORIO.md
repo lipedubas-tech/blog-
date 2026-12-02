@@ -35,8 +35,8 @@ O procedimento completo está no [guia de operação](OPERACAO.md). O [PR de imp
 
 ## Revisão da edição solar
 
-O ensaio visual local exercitou a página no Chrome com janelas de 1440 × 900, 820 × 1180, 390 × 844 e 320 × 690. Para esta inspeção foram usadas respostas locais controladas do acervo vazio e de três escritos fictícios ligados entre si. A revisão percorreu a lupa, o filtro por assunto, os pontos do mapa, a leitura e o tema escuro. O texto e as fotos privadas do autor ficam fora do ensaio.
+O ensaio visual local exercitou a página no Chrome com janelas de 1440 × 900, 820 × 1180, 390 × 844 e 320 × 690. Para esta inspeção foram usadas respostas locais controladas do acervo vazio e de três escritos fictícios ligados entre si. A revisão percorreu a lupa, o filtro por assunto, os pontos do mapa, a leitura e o tema escuro. Nas quatro larguras, o navegador decodificou as duas referências de tigres e a ilustração da rede ficou fora da área de interação dos nós. O texto e as fotos privadas do autor ficam fora do ensaio.
 
-O Playwright do projeto repete os percursos de leitura com o build Astro e bancos SQLite temporários. A suíte da paisagem verifica o tamanho de imagem escolhido pelo navegador, o carregamento sob demanda da lupa, o retorno de foco, a navegação por toque e o movimento reduzido. Também verifica a capa, a ordem, o rótulo da rede e a opção estática gravados no ateliê. O teste do pacote confere os caminhos individuais dos recursos públicos.
+O Playwright do projeto repete os percursos de leitura com o build Astro e bancos SQLite temporários. A suíte da paisagem verifica o tamanho de imagem escolhido pelo navegador, o carregamento sob demanda da lupa, o retorno de foco, a navegação por toque e o movimento reduzido. Também verifica a capa, a ordem, o rótulo da rede e a opção estática gravados no ateliê. O percurso da rede verifica o foco no título do escrito, o retorno do marcador em ocre ao título da Constelação e a abertura de um nó por teclado ou toque. O teste do pacote confere os caminhos individuais dos recursos públicos.
 
 [Capturas de desktop e celular, referências e crítica da composição](../design/IDENTIDADE-VISUAL.md).

@@ -8,8 +8,8 @@ test("o pacote de leitura contém exclusivamente recursos públicos identificado
     .filter((entry) => entry.isFile())
     .map((entry) => relative("public/assets", join(entry.parentPath, entry.name)).split(sep).join("/"));
   assert.deepEqual(files.sort(), [
-    "art/gravura-solar.webp", "art/papel.webp", "art/tigre-em-passo.webp",
-    "art/tigre-em-repouso.webp", "art/travessia-celular.webp", "art/travessia-media.webp",
+    "art/gravura-solar.webp", "art/papel.webp", "art/tigres-de-tinta.webp",
+    "art/tigres-de-tinta-256.webp", "art/tigres-em-ocre.webp", "art/tigres-em-ocre-240.webp", "art/travessia-celular.webp", "art/travessia-media.webp",
     "art/travessia-pequena.webp", "art/travessia.webp", "components.js",
     "constellation.js", "dom.js", "experiment.js", "horizonte.webp",
     "inline.js", "landscapes.js", "reader.js", "style.css",

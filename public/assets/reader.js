@@ -197,6 +197,7 @@ function route() {
   const version = ++epoch,
     hash = location.hash,
     reader = $("#reader"),
+    wasReading = !reader.hidden,
     reading = hash.startsWith("#texto/");
   reader.hidden = !reading;
   for (const sel of ["#inicio", "#arquivo", "#rede"]) $(sel).hidden = reading;
@@ -209,18 +210,22 @@ function route() {
   if (hash === "#privacidade" && !$("#privacy").open) $("#privacy").showModal();
   if (!reading) {
     document.title = "Fel.dubas · Arquivo de pensamentos";
-    if (hash && ["#inicio", "#rede", "#arquivo"].includes(hash))
-      $(hash).scrollIntoView();
+    if (["#inicio", "#rede", "#arquivo"].includes(hash)) {
+      const section = $(hash);
+      if (wasReading) section.querySelector("h1, h2").focus({ preventScroll: true });
+      section.scrollIntoView();
+    }
     return;
   }
   const d = posts.find((d) => d.id === hash.slice(7));
+  const heading = el("h2", d ? titleOf(d) : "Publicação indisponível", { tabindex: "-1" });
   reader.replaceChildren();
   if (!d) {
     reader.append(
-      el("h2", "Publicação indisponível"),
+      heading,
       el("a", "Voltar ao arquivo", { href: "#arquivo" }),
     );
-    reader.focus();
+    heading.focus();
     return;
   }
   current = d.id;
@@ -249,7 +254,7 @@ function route() {
     el("span", [d.kind, d.topic, d.date, d.state].filter(Boolean).join(" · "), {
       class: "meta",
     }),
-    el("h2", titleOf(d)),
+    heading,
     tools,
   );
   for (const b of d.blocks)
@@ -304,15 +309,15 @@ function route() {
     }
   };
   reader.append(history);
+  const signature = $("#reader-signature").content.cloneNode(true);
+  signature.querySelector("[data-graph-label]").textContent = $("nav [data-graph-label]").textContent;
+  reader.append(signature);
   if (d.comments) {
     const area = el("section");
     reader.append(area);
     discussion(d, area, version).catch((e) => msg(e.message));
   }
-  const signature = $("#reader-signature").content.cloneNode(true);
-  signature.querySelector("[data-graph-label]").textContent = $("nav [data-graph-label]").textContent;
-  reader.append(signature);
-  reader.focus({ preventScroll: true });
+  heading.focus({ preventScroll: true });
   reader.scrollIntoView();
 }
 setInterval(() => {

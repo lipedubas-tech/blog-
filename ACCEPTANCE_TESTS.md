@@ -12,4 +12,4 @@
 - Ver o sol cortado pela borda e o viajante inteiro em celular e desktop. Conferir a posição do título e a ausência de rolagem horizontal.
 - Abrir os detalhes do sol e do viajante por teclado e toque, ajustar a ampliação, fechar com Escape e retomar o foco no controle usado. Conferir a preferência de movimento do sistema e a opção estática do ateliê.
 - Passar da abertura para a Constelação, filtrar por assunto, percorrer os nós, ler suas relações em lista e voltar do escrito ao mapa. Conferir o estado vazio com o acervo sem publicações.
-- Conferir os tigres nas margens da rede e da leitura, os temas claro e escuro e uma capa publicada pelo ateliê. O relevo fica fora do pacote da interface.
+- Conferir a gravura em preto e marfim junto à rede, a pintura ocre no índice e seu recorte no retorno da leitura. Percorrer um nó e voltar ao título da Constelação pelo teclado. Verificar os temas claro e escuro e uma capa publicada pelo ateliê. O relevo fica fora do pacote da interface.

@@ -3,6 +3,6 @@ Contemplativa, onírica, acolhedora; solitude e curiosidade. Lugar metafórico: 
 
 ## Edição solar em revisão
 
-A gravura do sol ocupa a abertura. O cavaleiro e o horizonte compartilham a mesma chapa, com enquadramentos distintos para telas largas e estreitas. A Constelação é a primeira seção depois da paisagem no desenho padrão. As ordens e capas já salvas no ateliê continuam disponíveis. Tigres assinalam a entrada da rede e o retorno da leitura. A lupa, os filtros e as relações em lista têm controles de teclado e toque. A preferência de movimento reduzido e a opção estática do ateliê desativam o deslocamento e a animação da imagem.
+A gravura do sol ocupa a abertura. O cavaleiro e o horizonte compartilham a mesma chapa, com enquadramentos distintos para telas largas e estreitas. A Constelação é a primeira seção depois da paisagem no desenho padrão. As ordens e capas já salvas no ateliê continuam disponíveis. As três cabeças em preto e marfim acompanham a rede. A pintura em ocre abre o índice de escritos e fornece o detalhe que identifica o retorno da leitura à Constelação. A lupa, os filtros e as relações em lista têm controles de teclado e toque. A preferência de movimento reduzido e a opção estática do ateliê desativam o deslocamento e a animação da imagem.
 
 As fontes das imagens, decisões de corte e capturas estão na [identidade visual](design/IDENTIDADE-VISUAL.md).
