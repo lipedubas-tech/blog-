@@ -34,18 +34,26 @@ const prefs = (key, value) => {
     localStorage.setItem(key, value);
   } catch {}
 };
+const scenes = landscapes();
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 function appearance(dark) {
   document.body.classList.toggle("dark", dark);
+  document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  scenes.setNight(dark);
   $("#appearance").setAttribute("aria-pressed", String(dark));
   $("meta[name=theme-color]").content = dark ? "#172437" : "#f5efdf";
 }
-appearance(prefs("dark") === "true");
+function followSystemTheme() {
+  const saved = prefs("dark");
+  appearance(saved == null ? systemTheme.matches : saved === "true");
+}
+followSystemTheme();
+systemTheme.addEventListener("change", followSystemTheme);
 $("#appearance").onclick = () => {
   const dark = !document.body.classList.contains("dark");
   appearance(dark);
   prefs("dark", dark);
 };
-const scenes = landscapes();
 function library() {
   const group = $("#filters");
   group.replaceChildren();
@@ -379,6 +387,7 @@ try {
   for (const t of new Set(posts.map((d) => d.topic).filter(Boolean)))
     $("#topic").append(el("option", t));
   $("#topic").closest("label").hidden = $("#topic").options.length <= 1;
+  $(".map-link").hidden = !posts.length;
   $("#topic").value = new URL(location.href).searchParams.get("assunto") || "";
   if ($("#topic").selectedIndex < 0) $("#topic").value = "";
   const forms = $("#forms");

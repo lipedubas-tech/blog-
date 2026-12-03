@@ -3,10 +3,13 @@ export function landscapes() {
   const picture = document.querySelector("#solar-print");
   const image = document.querySelector("#plate-image");
   const lens = scene.querySelector(".solar-lens");
+  const tigerLens = document.querySelector(".tiger-lens");
+  const tigers = document.querySelector(".network-tigers");
   const caption = document.querySelector(".plate-actions");
   const viewer = document.querySelector("#atlas-viewer");
   const viewport = viewer.querySelector(".viewport");
   const enlarged = viewport.querySelector("img");
+  const viewerPlate = viewport.querySelector(".viewer-plate");
   const zoom = viewer.querySelector("input");
   const output = viewer.querySelector("output");
   const presets = {
@@ -14,10 +17,15 @@ export function landscapes() {
     sol: { x: 0.5, y: 0.12, zoom: 230 },
     viajante: { x: 0.35, y: 0.81, zoom: 320 },
     capa: { x: 0.5, y: 0.5, zoom: 100 },
+    lua: { x: 0.5, y: 0.5, zoom: 100 },
+    tigres: { x: 0.52, y: 0.48, zoom: 180 },
   };
-  const solar = { src: image.dataset.master, alt: image.alt };
+  const solar = { src: image.dataset.master, alt: image.alt, title: "O sol e o viajante" };
+  const nightscape = { src: solar.src, alt: "Uma lua com crateras azuis e ocres ilumina as montanhas e um viajante a cavalo.", title: "A lua e o viajante" };
+  const moon = { src: image.dataset.moon, alt: "Disco lunar inteiro, com mares azuis, crateras claras e veios de ocre.", title: nightscape.title };
+  const engraving = { src: tigers.dataset.master, alt: tigers.alt, title: "Os três tigres" };
   const buttons = viewer.querySelectorAll("[data-detail]");
-  let cover, opener, detail, request = 0;
+  let night = false, cover, opener, detail, view, request = 0;
 
   function frame(x, y) {
     if (!viewer.open || !enlarged.naturalWidth) return;
@@ -32,11 +40,16 @@ export function landscapes() {
   }
   async function show(key) {
     const version = ++request;
-    const source = key === "capa" ? cover : solar;
-    const preset = presets[key];
-    detail = key;
-    viewer.querySelector("h2").textContent = key === "capa" ? "Capa do autor" : "O sol e o viajante";
-    viewer.querySelector(".detail-picker").hidden = key === "capa";
+    view = key;
+    const plates = { capa: cover, tigres: engraving, sol: night ? moon : solar };
+    const source = plates[key] || (night ? nightscape : solar);
+    detail = source === moon ? "lua" : key;
+    const preset = presets[detail];
+    viewer.querySelector("h2").textContent = source.title;
+    viewer.querySelector(".detail-picker").hidden = key === "capa" || key === "tigres";
+    viewerPlate.classList.toggle("lunar-print", source === nightscape);
+    enlarged.classList.toggle("moon-disc", source === moon);
+    viewport.classList.toggle("ink-view", key === "tigres");
     for (const button of buttons)
       button.setAttribute("aria-pressed", String(button.dataset.detail === key));
     zoom.value = preset.zoom;
@@ -58,6 +71,11 @@ export function landscapes() {
   lens.addEventListener("click", () => {
     opener = lens;
     show("sol");
+  });
+  tigerLens.hidden = false;
+  tigerLens.addEventListener("click", () => {
+    opener = tigerLens;
+    show("tigres");
   });
   caption.hidden = false;
   caption.addEventListener("click", (event) => {
@@ -101,8 +119,22 @@ export function landscapes() {
   scene.addEventListener("pointerleave", () => drift(start));
 
   return {
+    setNight(value) {
+      night = value;
+      const plate = night ? nightscape : solar;
+      if (!cover) {
+        picture.classList.toggle("lunar-print", night);
+        image.alt = plate.alt;
+        document.querySelector("#plate-title").textContent = plate.title;
+      }
+      lens.setAttribute("aria-label", night ? "Ampliar a lua" : "Ampliar o sol");
+      for (const button of document.querySelectorAll('[data-detail="sol"]'))
+        button.textContent = night ? "Lua" : "Sol";
+      if (viewer.open && view !== "capa" && view !== "tigres") show(view);
+    },
     cover(url) {
-      cover = { src: url, alt: "Paisagem escolhida pelo autor." };
+      cover = { src: url, alt: "Paisagem escolhida pelo autor.", title: "Capa do autor" };
+      picture.classList.remove("lunar-print");
       picture.querySelector("source").remove();
       image.removeAttribute("srcset");
       image.src = url;

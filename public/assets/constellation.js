@@ -10,6 +10,10 @@ export function constellation(items, area, link, unavailable = false) {
   area.replaceChildren();
   area.setAttribute("aria-busy", "false");
   const figure = el("figure", null, { class: "star-chart" });
+  if (area.id === "network") {
+    figure.id = "mapa";
+    figure.tabIndex = -1;
+  }
   area.append(figure);
   if (!items.length) {
     figure.append(el("p", unavailable
