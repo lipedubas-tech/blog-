@@ -141,20 +141,22 @@ test("o crepúsculo avança e recua, inclusive com uma segunda troca durante a p
     await expect(page.locator("body")).toHaveAttribute("data-motion", "suave");
     const night = page.locator(".night-layer");
     const toggle = page.getByRole("button", { name: "Tema escuro" });
-    const halfway = night.evaluate((layer) => new Promise((resolve) => {
+    await expect(night).toHaveCSS("opacity", "0");
+    await night.evaluate((layer) => {
       function sample(event) {
         if (event.target !== layer || event.propertyName !== "opacity") return;
         layer.removeEventListener("transitionrun", sample);
         const fade = layer.getAnimations().find((animation) => animation.transitionProperty === "opacity");
         fade.pause();
         fade.currentTime = fade.effect.getTiming().duration / 2;
-        resolve(Number(getComputedStyle(layer).opacity));
       }
       layer.addEventListener("transitionrun", sample);
-    }));
+    });
     if (testInfo.project.use.hasTouch) await toggle.tap();
     else await toggle.press("Enter");
-    const opacity = await halfway;
+    await expect.poll(() => night.evaluate((layer) =>
+      layer.getAnimations().some((animation) => animation.playState === "paused"))).toBe(true);
+    const opacity = await night.evaluate((layer) => Number(getComputedStyle(layer).opacity));
     expect(opacity).toBeGreaterThan(0);
     expect(opacity).toBeLessThan(1);
     await expect(night.locator(".moon-disc")).toHaveClass(/developed/);
