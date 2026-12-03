@@ -29,13 +29,25 @@ O PNG `3f62981c68d508ac43b9fa9d5875fb5f.png` reúne três tigres em preto e marf
 
 A pintura `084448d5e4919e9f37a16140c69d2115.jpg` traz o ocre de volta ao papel. A página mostra o grupo inteiro junto ao índice. Ao fim da leitura, um recorte horizontal enquadra o rosto do tigre da frente e identifica o link de volta à Constelação. As duas imagens têm versões WebP menores para telas estreitas e carregamento adiado. O relevo vermelho está guardado nos [estudos](estudos/relevo.webp).
 
+## A pintura que abre o Arquivo
+
+Na página larga, uma amostra de 113 × 260 px do flanco esquerdo prolonga as listras sob o título. O grupo à direita usa o original de 500 × 700 px, com as patas dianteiras sobre o chão de ocre. Na primeira prova, listras e rostos competiam pela atenção. A versão final atenua as listras com a textura do papel e ajusta o tamanho do grupo à altura da janela. Em 1440 × 900 px, a pintura inteira cabe sob a navegação. No celular, ela ganha toda a largura. **Ir à pesquisa** leva o foco diretamente ao campo depois da pintura.
+
+## Passagem do dia para a noite
+
+O botão de sol e lua altera a luz nos dois sentidos. Um tom de cobre aparece por instantes junto às montanhas, os raios perdem intensidade e a lua sobe até o recorte da borda. O título, o cavaleiro e o horizonte ficam no lugar. Um segundo toque inverte o movimento em curso. A fotografia lunar é carregada na primeira escolha da noite.
+
+![Instante intermediário da troca de tema, com o ouro dos raios cedendo à luz azul sobre o mesmo viajante](../docs/crepusculo.webp)
+
+No índice e na leitura, um círculo se expande a partir do botão de tema ao anoitecer e se recolhe ao amanhecer nos navegadores compatíveis. Os caracteres e o papel mudam de cor juntos, de cada lado do círculo. A preferência de movimento reduzido do aparelho ou a composição estática do ateliê aplica o tema em um só passo.
+
 ## Inspeção da composição
 
 No primeiro ensaio de 390 px, raios dourados atravessavam o fim do título. O enquadramento final desloca o disco para a direita. A textura do papel também perdeu intensidade para manter o contraste dos pequenos traços e das letras. A abertura usa WebP responsivo. A imagem vertical da lupa só é solicitada ao abri-la.
 
-![Vista ampla com a paisagem solar, a rede e o índice](../docs/verificacao-visual.webp)
+![Vista ampla com o sol, a Constelação em azul e a pintura em ocre de margem a margem na abertura do Arquivo](../docs/verificacao-visual.webp)
 
-![Vista vertical no tema escuro, com a lua recortada, o viajante e os três tigres sobre a tinta azul](../docs/verificacao-celular.webp)
+![Vista de celular no tema escuro, com lua e viajante, os tigres em tinta azul e o grupo em ocre acima da pesquisa](../docs/verificacao-celular.webp)
 
 A rede abaixo contém três escritos fictícios do ensaio local. O foco destaca a ligação de “Uma resposta”. Os mesmos títulos aparecem por extenso na lista.
 

@@ -36,7 +36,10 @@ const prefs = (key, value) => {
 };
 const scenes = landscapes();
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
-function appearance(dark) {
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let darkTheme;
+function appearance(dark, animate = false) {
+  document.body.classList.toggle("theme-blend", animate);
   document.body.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
   scenes.setNight(dark);
@@ -45,14 +48,22 @@ function appearance(dark) {
 }
 function followSystemTheme() {
   const saved = prefs("dark");
-  appearance(saved == null ? systemTheme.matches : saved === "true");
+  darkTheme = saved == null ? systemTheme.matches : saved === "true";
+  appearance(darkTheme);
 }
 followSystemTheme();
 systemTheme.addEventListener("change", followSystemTheme);
 $("#appearance").onclick = () => {
-  const dark = !document.body.classList.contains("dark");
-  appearance(dark);
-  prefs("dark", dark);
+  darkTheme = !darkTheme;
+  prefs("dark", darkTheme);
+  const horizon = $("#solar-print").getBoundingClientRect();
+  const skyInView = horizon.bottom > $("header").offsetHeight && horizon.top < innerHeight;
+  const animate = document.body.dataset.motion === "suave" && !reducedMotion.matches;
+  if (animate && !skyInView && document.startViewTransition) {
+    document.startViewTransition(() => appearance(darkTheme, true));
+  } else {
+    appearance(darkTheme, animate);
+  }
 };
 function library() {
   const group = $("#filters");

@@ -2,6 +2,7 @@ export function landscapes() {
   const scene = document.querySelector(".landscape");
   const picture = document.querySelector("#solar-print");
   const image = document.querySelector("#plate-image");
+  const nightLayer = picture.querySelector(".night-layer");
   const lens = scene.querySelector(".solar-lens");
   const tigerLens = document.querySelector(".tiger-lens");
   const tigers = document.querySelector(".network-tigers");
@@ -26,6 +27,20 @@ export function landscapes() {
   const engraving = { src: tigers.dataset.master, alt: tigers.alt, title: "Os três tigres" };
   const buttons = viewer.querySelectorAll("[data-detail]");
   let night = false, cover, opener, detail, view, request = 0;
+
+  function prepareNight() {
+    const terrain = image.parentElement.cloneNode(true);
+    const mountains = terrain.querySelector("img");
+    mountains.removeAttribute("id");
+    mountains.removeAttribute("fetchpriority");
+    mountains.alt = "";
+    const disc = new Image(748, 744);
+    disc.className = "moon-disc";
+    disc.alt = "";
+    disc.onload = () => disc.classList.add("developed");
+    disc.src = moon.src;
+    nightLayer.append(terrain, disc);
+  }
 
   function frame(x, y) {
     if (!viewer.open || !enlarged.naturalWidth) return;
@@ -123,6 +138,7 @@ export function landscapes() {
       night = value;
       const plate = night ? nightscape : solar;
       if (!cover) {
+        if (night && !nightLayer.firstElementChild) prepareNight();
         picture.classList.toggle("lunar-print", night);
         image.alt = plate.alt;
         document.querySelector("#plate-title").textContent = plate.title;
@@ -135,6 +151,7 @@ export function landscapes() {
     cover(url) {
       cover = { src: url, alt: "Paisagem escolhida pelo autor.", title: "Capa do autor" };
       picture.classList.remove("lunar-print");
+      nightLayer.replaceChildren();
       picture.querySelector("source").remove();
       image.removeAttribute("srcset");
       image.src = url;

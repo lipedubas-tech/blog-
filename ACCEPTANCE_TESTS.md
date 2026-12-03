@@ -15,3 +15,5 @@
 - Conferir a gravura em preto e marfim junto à rede, a pintura ocre no índice e seu recorte no retorno da leitura. Percorrer um nó e voltar ao título da Constelação pelo teclado. Verificar os temas claro e escuro e uma capa publicada pelo ateliê. O relevo fica fora do pacote da interface.
 - Entrar com o aparelho em tema escuro, abrir a lua e o viajante, trocar para o tema claro e recarregar. A escolha permanece. Uma capa própria do ateliê tem prioridade sobre a paisagem.
 - Conferir a gravura completa, abrir seus detalhes por teclado ou toque e voltar ao mesmo controle. Usar o atalho do celular e navegar até um escrito em uma rede de 60 publicações com filtro ativo.
+- No Arquivo, ver o grupo ocre de orelhas a patas. Em 390 px, a pintura toca as duas bordas. Usar **Ir à pesquisa** pelo teclado, procurar um título entre 60 escritos e verificar que a filtragem preserva o enquadramento da pintura.
+- Alternar o tema pelo teclado e pelo toque, inverter a passagem antes do fim e recarregar. O céu acompanha a última escolha. No Arquivo, a troca conserva a busca e a posição de leitura. Com movimento reduzido ou composição estática, a nova luz aparece de imediato.

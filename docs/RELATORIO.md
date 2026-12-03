@@ -42,3 +42,5 @@ O Playwright do projeto repete os percursos de leitura com o build Astro e banco
 [Capturas de desktop e celular, referências e crítica da composição](../design/IDENTIDADE-VISUAL.md).
 
 O workflow de verificação também guarda a interface Astro compilada no artefato `previa-de-leitura`, disponível por sete dias após a execução.
+
+Na revisão do Arquivo, o ensaio local no Chrome mediu o grupo ocre em 576 × 806 px na janela de 1440 × 900 e em 390 × 546 px na de 390 × 844. As janelas de 820 e 320 px também conservaram as proporções e as patas da pintura. A pesquisa recebeu foco pelo atalho e abriu o escrito correspondente. Foram verificadas a transição durante o anoitecer, a inversão antes de terminar, a troca com a busca preenchida e a aplicação imediata do tema com movimento reduzido.

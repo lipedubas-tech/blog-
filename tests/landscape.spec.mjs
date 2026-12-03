@@ -23,7 +23,7 @@ test("edição solar, lupa por teclado e toque, retorno de foco e movimento redu
     expect(requests).not.toContain("/assets/relevo.webp");
     for (const [selector, source] of [
       [".network-tigers", /\/art\/tigres-de-tinta(?:-256|-736)?\.webp$/],
-      [".library-tigers", /\/art\/tigres-em-ocre(?:-240)?\.webp$/],
+      [".library-tigers", /\/art\/tigres-em-ocre(?:-500)?\.webp$/],
     ]) {
       const illustration = page.locator(selector);
       await expect(illustration).toHaveAttribute("loading", "lazy");
@@ -33,6 +33,21 @@ test("edição solar, lupa por teclado e toque, retorno de foco e movimento redu
         return image.currentSrc;
       })).toMatch(source);
     }
+    const width = page.viewportSize().width;
+    const panel = await page.locator(".archive-front").boundingBox();
+    const ochre = await page.locator(".library-tigers").boundingBox();
+    expect(panel.x).toBe(0);
+    expect(panel.width).toBe(width);
+    expect(ochre.x + ochre.width).toBeCloseTo(width, 0);
+    expect(ochre.width / ochre.height).toBeCloseTo(5 / 7, 3);
+    if (width <= 650) {
+      expect(ochre.width).toBe(width);
+      expect(requests).not.toContain("/assets/art/flanco-ocre.webp");
+    } else {
+      expect(ochre.width).toBeGreaterThan(width * .37);
+    }
+    await page.locator(".archive-jump").press("Enter");
+    await expect(page.getByRole("searchbox")).toBeFocused();
     await page.evaluate(() => scrollTo(0, 0));
     if (process.env.VISUAL_OUTPUT) {
       mkdirSync(process.env.VISUAL_OUTPUT, { recursive: true });
@@ -108,9 +123,59 @@ test("a noite troca o sol pela lua e a lupa preserva os detalhes dos três tigre
     await page.keyboard.press("Escape");
     await expect(tigerLens).toBeFocused();
     await toggle.click();
+    await expect(page.locator(".night-layer")).toHaveCSS("opacity", "0");
+    expect(await page.locator(".night-layer").evaluate((layer) => layer.getAnimations().length)).toBe(0);
     await page.reload();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByRole("button", { name: "Ampliar o sol" })).toBeVisible();
+  } finally {
+    await f.close();
+  }
+});
+
+test("o crepúsculo avança e recua, inclusive com uma segunda troca durante a primeira", async ({ page }, testInfo) => {
+  const f = await fixture();
+  try {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+    await page.goto(f.base);
+    await expect(page.locator("body")).toHaveAttribute("data-motion", "suave");
+    const night = page.locator(".night-layer");
+    const toggle = page.getByRole("button", { name: "Tema escuro" });
+    const halfway = night.evaluate((layer) => new Promise((resolve) => {
+      function sample(event) {
+        if (event.target !== layer || event.propertyName !== "opacity") return;
+        layer.removeEventListener("transitionrun", sample);
+        const fade = layer.getAnimations().find((animation) => animation.transitionProperty === "opacity");
+        fade.pause();
+        fade.currentTime = fade.effect.getTiming().duration / 2;
+        resolve(Number(getComputedStyle(layer).opacity));
+      }
+      layer.addEventListener("transitionrun", sample);
+    }));
+    if (testInfo.project.use.hasTouch) await toggle.tap();
+    else await toggle.press("Enter");
+    const opacity = await halfway;
+    expect(opacity).toBeGreaterThan(0);
+    expect(opacity).toBeLessThan(1);
+    await expect(night.locator(".moon-disc")).toHaveClass(/developed/);
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(night).toHaveCSS("opacity", "0");
+    await expect(toggle).toBeFocused();
+
+    await page.locator(".archive-jump").press("Enter");
+    const search = page.getByRole("searchbox");
+    await search.fill("lua");
+    await toggle.evaluate((button) => button.focus({ preventScroll: true }));
+    const scroll = await page.evaluate(() => scrollY);
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await page.evaluate(() => document.activeViewTransition?.finished);
+    await expect(search).toHaveValue("lua");
+    expect(await page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0);
+    await page.reload();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(await night.evaluate((layer) => layer.getAnimations().length)).toBe(0);
   } finally {
     await f.close();
   }
@@ -126,6 +191,13 @@ test("a rede cheia continua navegável ao lado ou abaixo da gravura", async ({ p
     const archive = await (await f.request("/api/public/archive")).json();
     await page.route("**/api/public/archive", (route) => route.fulfill({ json: { ...archive, posts } }));
     await page.goto(f.base + "/#rede");
+    const painting = page.locator(".library-tigers");
+    const originalHeight = (await painting.boundingBox()).height;
+    await expect(page.locator("#posts .entry")).toHaveCount(60);
+    await page.locator(".archive-jump").press("Enter");
+    await page.getByRole("searchbox").fill("Escrito 59");
+    await expect(page.locator("#posts .entry")).toHaveCount(1);
+    expect((await painting.boundingBox()).height).toBe(originalHeight);
     const map = page.locator("#mapa");
     await expect(map.locator("[data-node]")).toHaveCount(60);
     await expect(map.locator("line")).toHaveCount(116);
@@ -171,6 +243,7 @@ test("capa do autor, ordem publicada, tema e preferência estática", async ({ p
     await expect(page.getByRole("dialog", { name: "Capa do autor" }).locator("img")).toHaveAttribute("src", f.base + "/api/public/media/" + id);
     await page.getByRole("button", { name: "Fechar" }).click();
     await page.getByRole("button", { name: "Tema escuro" }).click();
+    expect(await page.locator(".night-layer").evaluate((layer) => layer.getAnimations().length)).toBe(0);
     await page.reload();
     await expect(page.getByRole("button", { name: "Tema escuro" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#solar-print")).not.toHaveClass(/lunar-print/);
