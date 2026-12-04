@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala ou atualiza o Fel.dubas numa máquina Ubuntu 24.04 (Oracle Cloud Always Free).
+# Instala ou atualiza o Fel.dubas numa máquina Ubuntu 24.04 (Google Cloud e2-micro ou Oracle Cloud Always Free).
 # Uso: sudo bash instalar.sh SEU-NOME.duckdns.org [branch]
 # Pode ser executado de novo: atualiza o código e preserva banco, chave e senha.
 set -euo pipefail
@@ -46,6 +46,22 @@ if [ "$NODE_OK" = 0 ]; then
   rm -rf "$TMP"
 fi
 node --version
+
+echo "== Memória de troca (máquinas com menos de 2 GB)"
+MEM_KB=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
+if [ "$MEM_KB" -lt 2000000 ] && ! swapon --show=NAME --noheadings | grep -q .; then
+  if [ ! -f /swapfile ]; then
+    fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null
+  fi
+  if swapon /swapfile; then
+    grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    echo "Swap de 2 GB ativado."
+  else
+    echo "Aviso: não foi possível ativar o swap; o build pode faltar memória." >&2
+  fi
+fi
 
 echo "== Usuário e pastas"
 id "$SVC" >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin "$SVC"
