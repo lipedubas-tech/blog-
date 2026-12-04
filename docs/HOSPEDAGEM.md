@@ -31,6 +31,8 @@ Outras opções avaliadas: a e2-micro do Google Cloud cobra cerca de US$ 3,65 po
 
 Feita uma vez, a partir de um computador com este repositório e o [Railway CLI](https://docs.railway.com/guides/cli) (`npm install -g --allow-scripts=@railway/cli @railway/cli`).
 
+No Git Bash do Windows, caminhos como `/data` viram `C:/Program Files/Git/data` antes de chegar ao CLI. Prefixe os comandos que contêm esses caminhos com `MSYS_NO_PATHCONV=1`, por exemplo `MSYS_NO_PATHCONV=1 railway volume add --mount-path /data`.
+
 1. **Conta.** `railway login --browserless` mostra um link e um código. Abra o link em qualquer aparelho, entre com a conta GitHub e confirme o código. O mesmo fluxo cria a conta se ela não existir. Depois escolha o plano Free em <https://railway.com/account/plans>.
 2. **Projeto, serviço e volume.** Na raiz do repositório:
 
@@ -85,7 +87,7 @@ O serviço reinicia sozinho com a variável nova. Depois, use **Encerrar sessõe
 
 ## Backups
 
-O servidor grava uma cópia criptografada por dia em `/data/backups` e mantém os últimos três dias (`BACKUP_DAYS`). Essas cópias ficam no mesmo volume e protegem contra erros de edição, não contra a perda da conta. Para guardar uma cópia fora do Railway, baixe o arquivo mais recente pelo SSH do serviço:
+O servidor grava uma cópia criptografada por dia em `/data/backups` e mantém os últimos três dias (`BACKUP_DAYS`). Essas cópias ficam no mesmo volume e protegem contra erros de edição, não contra a perda da conta. Para guardar uma cópia fora do Railway, baixe o arquivo mais recente pelo SSH do serviço. O SSH do Railway exige registrar antes uma chave pública na sua conta (`railway ssh keys add` ou `railway ssh keys github`). Este procedimento ainda não foi testado na instalação atual:
 
 ```sh
 railway ssh -- ls /data/backups
