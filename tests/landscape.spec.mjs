@@ -183,6 +183,29 @@ test("o crepúsculo avança e recua, inclusive com uma segunda troca durante a p
   }
 });
 
+test("o crepúsculo já anima antes de o serviço responder", async ({ page }, testInfo) => {
+  const f = await fixture();
+  try {
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    await page.route("**/api/public/**", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+    await page.goto(f.base);
+    const toggle = page.getByRole("button", { name: "Tema escuro" });
+    if (testInfo.project.use.hasTouch) await toggle.tap();
+    else await toggle.click();
+    await expect(page.locator("body")).toHaveClass(/theme-blend/);
+    expect(await page.locator(".night-layer").evaluate((layer) => layer.getAnimations().length)).toBeGreaterThan(0);
+    release();
+  } finally {
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await f.close();
+  }
+});
+
 test("a rede cheia continua navegável ao lado ou abaixo da gravura", async ({ page }) => {
   const f = await fixture();
   try {
