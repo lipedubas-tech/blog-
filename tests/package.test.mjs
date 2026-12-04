@@ -17,7 +17,7 @@ test("o pacote de leitura contém exclusivamente recursos públicos identificado
     "inline.js", "landscapes.js", "reader.js", "style.css",
   ].sort());
   const page = readFileSync("src/pages/index.astro", "utf8");
-  assert.doesNotMatch(page, /server\/|DB_PATH|OWNER_EMAIL|private\/|studio\//);
+  assert.doesNotMatch(page, /server\/|DB_PATH|OWNER_EMAIL|private\/|studio\/|admin\//);
 });
 test("a projeção pública de componentes remove dados invisíveis e atributos do HTML importado", () => {
   const d = blank();

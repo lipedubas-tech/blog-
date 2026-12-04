@@ -60,7 +60,7 @@ $("#appearance").onclick = () => {
   const skyInView = horizon.bottom > $("header").offsetHeight && horizon.top < innerHeight;
   const animate = document.body.dataset.motion === "suave" && !reducedMotion.matches;
   if (animate && !skyInView && document.startViewTransition) {
-    document.startViewTransition(() => appearance(darkTheme, true));
+    document.startViewTransition(() => appearance(darkTheme));
   } else {
     appearance(darkTheme, animate);
   }

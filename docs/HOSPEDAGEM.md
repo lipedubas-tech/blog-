@@ -1,108 +1,109 @@
 # Colocar o Fel.dubas na internet
 
-Este guia leva o blog para um endereço público, como `https://fel-dubas.duckdns.org/`, que abre no celular, no computador e em qualquer rede. Ele usa dois serviços gratuitos. O servidor roda numa máquina **Oracle Cloud Always Free** e o endereço vem do **DuckDNS**. O certificado HTTPS é emitido automaticamente pelo Caddy.
+O blog roda no **Railway**, no plano gratuito. Leitura e ateliê ficam no mesmo endereço, com HTTPS automático:
 
-Leva de 30 a 60 minutos na primeira vez. As contas ficam no seu nome; o repositório não guarda nenhuma senha.
+- Leitura: `https://SEU-SERVICO.up.railway.app/`
+- Ateliê: `https://SEU-SERVICO.up.railway.app/admin/`
 
-> **Antes de começar.** A Oracle pede um cartão de crédito no cadastro só para verificar identidade. Os recursos marcados *Always Free* não são cobrados. Não clique em **Upgrade to Pay As You Go**. Fique dentro dos limites deste guia: 1 máquina Ampere A1 com até 2 OCPUs e 12 GB de memória, mais o disco de inicialização. A Oracle reduziu esse limite em agosto de 2026 e pode mudar de novo. Confira a página oficial [Always Free Resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm) antes de criar a máquina.
+O endereço antigo `/studio/` redireciona para `/admin/`.
 
-## 1. Escolher o endereço (DuckDNS)
+## Por que o Railway
 
-1. Entre em <https://www.duckdns.org> com a sua conta GitHub ou Google.
-2. Em **sub domain**, escolha um nome, por exemplo `fel-dubas`, e clique em **add domain**. O endereço fica `fel-dubas.duckdns.org`.
-3. Deixe a página aberta. Você volta nela no passo 3 para colar o IP da máquina.
+| Exigência do blog | Plano Free do Railway (consultado em 3 de dezembro de 2026) |
+|---|---|
+| Processo Node sempre disponível | Até 3 serviços com 1 vCPU e 0,5 GB de memória. O serviço dorme depois de 5 a 10 minutos sem tráfego de saída e acorda com a próxima visita. |
+| Disco permanente para o SQLite | 1 volume de 0,5 GB, mantido entre implantações. |
+| Custo | US$ 0. O plano dá US$ 5 de uso por mês e não pede cartão. Se o crédito acabar, o serviço para até o mês seguinte e o volume é preservado. |
+| HTTPS e endereço | Domínio `*.up.railway.app` com certificado emitido pelo Railway. |
 
-## 2. Criar a máquina (Oracle Cloud)
+Outras opções avaliadas: a e2-micro do Google Cloud cobra cerca de US$ 3,65 por mês pelo IPv4 externo e exige cartão. O Fly.io exige cartão e cobra cerca de US$ 3,84 por mês por 512 MB e 1 GB de volume, a partir do primeiro centavo acima da franquia. A Oracle Cloud pede CNPJ no Brasil (ver [máquina virtual própria](HOSPEDAGEM-VM.md), que continua válida para quem tiver conta). Render Free não tem disco permanente.
 
-1. Crie a conta em <https://www.oracle.com/cloud/free/>. Escolha uma **região inicial** próxima, como *Brazil East (São Paulo)*. A região inicial não pode ser trocada depois, e os recursos gratuitos ficam nela.
-2. No painel, abra **Compute → Instances → Create instance**.
-3. Preencha:
-   - **Name:** `fel-dubas`
-   - **Image:** *Canonical Ubuntu 24.04* (clique em **Change image**)
-   - **Shape:** **Change shape → Ampere → VM.Standard.A1.Flex**, com **1 OCPU** e **6 GB** de memória. Se aparecer *Out of capacity*, tente outro *Availability domain* ou volte mais tarde.
-   - **Networking:** deixe criar a rede nova e marque **Assign a public IPv4 address**.
-   - **SSH keys:** escolha **Generate a key pair for me** e baixe **as duas chaves**. Sem a chave privada você não entra na máquina.
-4. Clique em **Create** e espere o estado **Running**. Copie o **Public IP address**.
+## Limites que você vai notar
 
-### Abrir as portas da web
+- **Primeira visita depois de um tempo parado.** O serviço dorme sem visitas e leva alguns segundos para acordar. Nesse primeiro acesso a página pode demorar ou, raramente, mostrar erro 502; recarregar resolve.
+- **Agendamentos.** Uma publicação agendada sai na hora marcada se o serviço estiver acordado. Se ele estiver dormindo, sai na primeira visita depois da hora marcada.
+- **0,5 GB de volume.** Cabem o banco e três dias de backups. Imagens enviadas ao ateliê ocupam a maior parte. Acompanhe com `railway volume list`. Se chegar perto do limite, o plano Hobby (US$ 5 por mês, com cartão) oferece 5 GB e não dorme.
+- **Atualizações.** Cada nova implantação deixa o blog fora do ar por alguns segundos, porque um serviço com volume roda em uma única cópia.
+- **Período de teste.** Contas novas começam num teste de 30 dias. Ao fim dele, os serviços param até você escolher o plano **Free** em <https://railway.com/account/plans>. Volumes de contas que não escolhem um plano são apagados 30 dias depois. Escolha o Free logo no início.
+- **Condições do plano.** São do Railway e podem mudar. Guarde cópias dos backups fora dele (veja abaixo).
 
-Na página da instância, clique na **Subnet** → **Security Lists** → **Default Security List** → **Add Ingress Rules**. Crie duas regras:
+## Primeira publicação
 
-| Source CIDR | IP Protocol | Destination Port Range |
-|---|---|---|
-| `0.0.0.0/0` | TCP | `80` |
-| `0.0.0.0/0` | TCP | `443` |
+Feita uma vez, a partir de um computador com este repositório e o [Railway CLI](https://docs.railway.com/guides/cli) (`npm install -g --allow-scripts=@railway/cli @railway/cli`).
 
-A porta 22 (SSH) já vem aberta.
+1. **Conta.** `railway login --browserless` mostra um link e um código. Abra o link em qualquer aparelho, entre com a conta GitHub e confirme o código. O mesmo fluxo cria a conta se ela não existir. Depois escolha o plano Free em <https://railway.com/account/plans>.
+2. **Projeto, serviço e volume.** Na raiz do repositório:
 
-## 3. Ligar o endereço à máquina
+   ```sh
+   railway init --name fel-dubas
+   railway add --service fel-dubas
+   railway service fel-dubas
+   railway volume add --mount-path /data
+   railway domain --port 8080
+   ```
 
-Na página do DuckDNS, cole o IP público no campo **current ip** do seu domínio e clique em **update ip**.
+   O último comando gera o endereço `https://….up.railway.app`.
+3. **Variáveis.** Troque `ENDERECO` pelo endereço gerado. A senha do ateliê precisa ter ao menos 14 caracteres. Só o hash dela vai para o Railway:
 
-## 4. Instalar o blog
+   ```sh
+   HASH=$(printf '%s' 'SUA-SENHA' | node scripts/password.mjs)
+   railway variables \
+     --set "ADMIN_ORIGIN=https://ENDERECO" \
+     --set "PUBLIC_ORIGIN=https://ENDERECO" \
+     --set "OWNER_EMAIL=autor@fel.dubas" \
+     --set "OWNER_PASSWORD_HASH=$HASH" \
+     --set "CLIENT_IP_HEADER=x-real-ip" \
+     --set "BACKUP_DIR=/data/backups" \
+     --set "BACKUP_DAYS=3" \
+     --set "BACKUP_KEY_HEX=$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')"
+   ```
 
-Entre na máquina pelo terminal do seu computador (no Windows, use o PowerShell). Troque o caminho da chave e o IP:
+   O e-mail serve apenas como nome de usuário no formulário de entrada e não recebe mensagens. Guarde a senha e o valor de `BACKUP_KEY_HEX` (`railway variables --kv`) num gerenciador de senhas. Sem a chave, nenhum backup pode ser restaurado.
+4. **Implantar.** `railway up --detach` envia o código e constrói a imagem pelo `Dockerfile` (Node 24, só dependências de produção). Arquivos listados no `.gitignore`, como `.env` e bancos locais, não são enviados. Acompanhe com `railway logs`.
+5. **Entrar.** Abra `https://ENDERECO/admin/` e entre com o e-mail e a senha do passo 3. O acervo começa vazio. A página pública só mostra o que você publicar no ateliê.
 
-```sh
-chmod 600 ~/Downloads/ssh-key-*.key          # só no Mac/Linux
-ssh -i ~/Downloads/ssh-key-XXXX.key ubuntu@SEU-IP
-```
-
-Na máquina, rode **trocando `fel-dubas.duckdns.org` pelo seu endereço**:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/lipedubas-tech/blog-/main/deploy/instalar.sh -o instalar.sh
-sudo bash instalar.sh fel-dubas.duckdns.org
-```
-
-O script instala o Node 24 (pacote oficial com checksum verificado) e o Caddy, baixa o código e gera o build. Ele também cria o banco em `/var/lib/fel-dubas`, a configuração privada em `/etc/fel-dubas/fel-dubas.env` e o serviço que reinicia sozinho, e abre as portas 80 e 443 no firewall da máquina. No fim, ele mostra **"Servidor respondendo."** e o endereço público.
-
-**Guarde a chave dos backups** no seu gerenciador de senhas. Sem ela, nenhum backup pode ser restaurado:
-
-```sh
-sudo grep BACKUP_KEY_HEX /etc/fel-dubas/fel-dubas.env
-```
-
-## 5. Criar o acesso ao ateliê
-
-```sh
-sudo bash /opt/fel-dubas/deploy/senha.sh
-```
-
-Informe o e-mail e uma senha de pelo menos 14 caracteres. A senha não aparece na tela e só o hash fica gravado.
-
-## 6. Abrir no celular
-
-- Leitura: `https://fel-dubas.duckdns.org/`
-- Ateliê: `https://fel-dubas.duckdns.org/studio/`
-
-Na primeira abertura, o certificado pode levar um ou dois minutos. No celular, use **Compartilhar → Adicionar à Tela de Início** (iPhone) ou **⋮ → Adicionar à tela inicial** (Android) para ter um atalho.
-
-O acervo começa vazio. A página pública só mostra o que você publicar explicitamente no ateliê.
+`DB_PATH=/data/archive.sqlite`, `BIND=0.0.0.0` e `PORT=8080` já vêm definidos no `Dockerfile`.
 
 ## Atualizar depois de mudanças no código
 
-Quando um PR for aceito na `main`, entre na máquina e rode o mesmo comando:
+Depois que um PR entrar na `main`, rode na raiz do repositório atualizado:
 
 ```sh
-sudo bash /opt/fel-dubas/deploy/instalar.sh fel-dubas.duckdns.org
+git switch main && git pull
+railway up --detach
 ```
 
-Banco, senha e chave de backup são preservados.
+O banco, as sessões e os backups continuam no volume.
+
+## Trocar a senha do ateliê
+
+```sh
+railway variables --set "OWNER_PASSWORD_HASH=$(printf '%s' 'NOVA-SENHA' | node scripts/password.mjs)"
+```
+
+O serviço reinicia sozinho com a variável nova. Depois, use **Encerrar sessões** no ateliê para desconectar os outros aparelhos.
+
+## Backups
+
+O servidor grava uma cópia criptografada por dia em `/data/backups` e mantém os últimos três dias (`BACKUP_DAYS`). Essas cópias ficam no mesmo volume e protegem contra erros de edição, não contra a perda da conta. Para guardar uma cópia fora do Railway, baixe o arquivo mais recente pelo SSH do serviço:
+
+```sh
+railway ssh -- ls /data/backups
+railway ssh -- cat /data/backups/archive-AAAA-MM-DD.felbackup > archive-AAAA-MM-DD.felbackup
+```
+
+Confira o tamanho do arquivo baixado. A restauração e a exportação estão em [Operação](OPERACAO.md#backup-exportação-e-transferência).
 
 ## Se algo der errado
 
 | Sintoma | O que verificar |
 |---|---|
-| O endereço não abre | IP no DuckDNS igual ao da instância; regras 80 e 443 na Security List. |
-| Aviso de certificado | Espere dois minutos; veja `sudo journalctl -u caddy -n 50`. |
-| Página abre, mas sem escritos e com aviso de serviço | `sudo systemctl status fel-dubas` e `sudo journalctl -u fel-dubas -n 50`. |
-| Esqueci a senha | Rode `senha.sh` de novo e use **Encerrar sessões** no ateliê. |
+| Erro 502 na primeira visita | O serviço estava dormindo. Recarregue depois de alguns segundos. |
+| "Serviço indisponível" no lugar dos escritos | `railway logs`. Confira se o volume está montado em `/data` (`railway volume list`). |
+| "Origem recusada" ao salvar no ateliê | `ADMIN_ORIGIN` precisa ser exatamente o endereço aberto no navegador, com `https://` e sem barra no fim. |
+| "Credenciais inválidas" | Gere outro hash e troque a senha como descrito acima. |
+| Serviço parado no painel | Crédito do mês esgotado ou teste encerrado. Confira o plano em <https://railway.com/account/plans>. |
 
-## Limites desta hospedagem
+## Fontes
 
-- **Backup:** a cópia diária criptografada fica no mesmo disco da máquina, em `/var/backups/fel-dubas`. Isso protege contra erros de edição, mas não contra a perda da máquina ou da conta. Copie periodicamente um `.felbackup` para fora, por exemplo com `scp -i CHAVE ubuntu@SEU-IP:/var/backups/fel-dubas/ARQUIVO .`, ou configure um destino externo.
-- **Gratuidade:** a Oracle pode recuperar instâncias Always Free ociosas e já mudou os limites. Mantenha uma cópia externa recente e confira os e-mails da Oracle.
-- **E-mail e IA:** contato, newsletter, GitHub OAuth e IA continuam desligados até você configurar as variáveis em `/etc/fel-dubas/fel-dubas.env` (veja [Operação](OPERACAO.md)) e reiniciar com `sudo systemctl restart fel-dubas`.
-- **Endereço:** o `duckdns.org` pertence a um serviço de terceiros. Um domínio próprio pode substituir esse endereço depois. Nesse caso, rode o instalador com o novo nome e atualize `PUBLIC_ORIGIN`.
-- **GitHub Pages:** é opcional. Este servidor já entrega a leitura e o ateliê no mesmo endereço. Para também servir a interface pelo Pages, siga [Operação](OPERACAO.md#github-pages-e-hospedagem) usando este endereço em `PUBLIC_API_ORIGIN`.
+[Plano Free e teste](https://docs.railway.com/reference/pricing/free-trial), [preços](https://railway.com/pricing), [volumes](https://docs.railway.com/reference/volumes), [serviços que dormem](https://docs.railway.com/reference/app-sleeping), [cabeçalhos do proxy](https://docs.railway.com/networking/public-networking/specs-and-limits), [login do CLI](https://docs.railway.com/cli/login), [preços do Fly.io](https://docs.fly.io/about/pricing) e [custo do IPv4 na e2-micro](https://yangworks.dev/guides/google-cloud-free-tier-e2-micro).

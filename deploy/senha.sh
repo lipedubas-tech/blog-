@@ -19,4 +19,4 @@ printf 'OWNER_EMAIL=%s\nOWNER_PASSWORD_HASH=%s\n' "$email" "$hash" >> "$tmp"
 chown root:feldubas "$tmp"; chmod 640 "$tmp"
 mv "$tmp" "$ENVFILE"
 systemctl restart fel-dubas
-echo "Senha definida. Abra https://SEU-ENDERECO/studio/ e entre."
+echo "Senha definida. Abra https://SEU-ENDERECO/admin/ e entre."

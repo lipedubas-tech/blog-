@@ -11,4 +11,4 @@ O tema noturno recorta a lua mineral sobre a paisagem e conserva o horizonte e o
 
 O Arquivo abre com uma pintura de margem a margem. No desktop, as listras do flanco se prolongam sob o título e o grupo inteiro aparece à direita. No celular, o título antecede a pintura e a pesquisa pode receber foco pelo atalho acima dela. O papel abaixo da obra acomoda busca, filtros e escritos, independentemente do tamanho do acervo.
 
-Na troca manual de tema, um brilho de ocre atravessa a linha das montanhas enquanto a lua sobe sobre o viajante. Longe da paisagem, a nova luz se abre a partir do controle de tema nos navegadores com transições de visualização. A primeira visita, o movimento reduzido e a preferência estática do ateliê aplicam a luz escolhida imediatamente.
+Na troca manual de tema, um crepúsculo de cerca de três segundos e meio tinge o céu e os raios de cobre antes que a noite cubra a paisagem e a lua suba sobre o viajante. Longe da paisagem, a nova luz se abre a partir do controle de tema nos navegadores com transições de visualização. A primeira visita, o movimento reduzido e a preferência estática do ateliê aplicam a luz escolhida imediatamente.

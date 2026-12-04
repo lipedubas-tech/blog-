@@ -440,7 +440,7 @@ nav a:hover { text-decoration: underline; }
 }
 .night-layer > .moon-disc {
   opacity: 0;
-  transform: translateY(calc(var(--moon-crop) + 9%));
+  transform: translateY(calc(var(--moon-crop) + 24%));
 }
 .lunar-print .night-layer > .developed {
   opacity: 1;
@@ -459,33 +459,57 @@ nav a:hover { text-decoration: underline; }
     transform: translateX(var(--drift, 0%)) scale(1.012);
     transition: transform 480ms ease-out;
   }
-  body.theme-blend[data-motion="suave"] .night-layer {
-    transition: opacity 720ms cubic-bezier(.32, 0, .18, 1);
+  /* Crepúsculo em cerca de 3,5 s. Ao anoitecer, o cobre sobe do horizonte e tinge o sol,
+     o céu azul-noite cobre a gravura e a lua nasce por último. Ao amanhecer, a ordem se inverte:
+     a lua desce, a noite se desfaz sobre o cobre e o ouro volta aos raios. */
+  body.theme-blend[data-motion="suave"] {
+    --dusk-ease: cubic-bezier(.45, 0, .25, 1);
+    /* Papel e barra atravessam o cinza; a tinta troca de uma vez no meio, para o texto não sumir. */
+    transition: --paper 1.8s var(--dusk-ease) .3s, --bar 1.8s var(--dusk-ease) .3s, --rule 1.8s var(--dusk-ease) .3s,
+      --accent 1.8s var(--dusk-ease) .3s, --ink .2s linear .8s, --muted .2s linear .8s;
+  }
+  body.theme-blend.dark[data-motion="suave"] { transition-delay: 1s, 1s, 1s, 1s, 1.65s, 1.65s; }
+  body.theme-blend[data-motion="suave"] #plate-image { transition: filter 1.8s var(--dusk-ease) 1s; }
+  body.theme-blend[data-motion="suave"] .lunar-print #plate-image {
+    filter: saturate(1.3) brightness(.82) hue-rotate(-12deg);
+    transition: filter 1.4s ease-out;
   }
   body.theme-blend[data-motion="suave"] #solar-print::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 74% 63%, #c7834ba3, transparent 63%);
+    background: linear-gradient(to bottom, #2a1660 0%, #c04a7a 46%, #ff7d3a 63%, #ffbf6a 70%, #4a2860 90%);
+    mix-blend-mode: soft-light;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 650ms ease-in;
+    transition: opacity 1.5s ease-in-out 1.6s;
   }
-  body.theme-blend[data-motion="suave"] #solar-print.lunar-print::before { opacity: 1; transition-duration: 230ms; }
+  body.theme-blend[data-motion="suave"] #solar-print.lunar-print::before { opacity: 1; transition: opacity 1.2s ease-out; }
+  body.theme-blend[data-motion="suave"] .night-layer { transition: opacity 2.2s var(--dusk-ease) .5s; }
+  body.theme-blend[data-motion="suave"] .lunar-print .night-layer { transition-delay: .8s; }
   body.theme-blend[data-motion="suave"] .night-layer > .moon-disc {
-    transition: opacity 580ms ease-in-out, transform 820ms cubic-bezier(.23, .66, .22, 1);
+    transition: opacity .9s ease-in, transform 1.3s cubic-bezier(.55, 0, .75, .4);
   }
-  body.theme-blend[data-motion="suave"] .phase-mark::after { transition: transform 460ms ease-in-out; }
-  body.theme-blend[data-motion="suave"] #appearance::before { transition: opacity 300ms ease; }
-  body.theme-blend[data-motion="suave"] .star-spread { transition: background-color 600ms ease-out; }
+  body.theme-blend[data-motion="suave"] .lunar-print .night-layer > .developed {
+    transition: opacity 1.4s ease-out 1.5s, transform 2.2s cubic-bezier(.2, .65, .25, 1) 1.2s;
+  }
+  body.theme-blend[data-motion="suave"] .phase-mark::after { transition: transform 1.4s ease-in-out .4s; }
+  body.theme-blend[data-motion="suave"] #appearance::before { transition: opacity 1s ease .4s; }
+  body.theme-blend[data-motion="suave"] .star-spread { transition: background-color 2s var(--dusk-ease) .8s; }
 }
+@property --paper { syntax: "<color>"; inherits: true; initial-value: #f5efdf; }
+@property --bar { syntax: "<color>"; inherits: true; initial-value: #f5efdf; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #182d48; }
+@property --rule { syntax: "<color>"; inherits: true; initial-value: #bcb9a9; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #515948; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #214286; }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
 @media (prefers-reduced-motion: no-preference) {
   html:has(body.dark)::view-transition-new(root),
   html:has(body:not(.dark))::view-transition-old(root) {
     z-index: 1;
-    animation: sweep-light 440ms cubic-bezier(.36, 0, .25, 1) both;
+    animation: sweep-light 1.1s cubic-bezier(.45, 0, .25, 1) both;
   }
   html:has(body:not(.dark))::view-transition-old(root) { animation-direction: reverse; }
 }

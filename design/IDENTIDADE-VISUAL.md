@@ -35,11 +35,11 @@ Na página larga, uma amostra de 113 × 260 px do flanco esquerdo prolonga as li
 
 ## Passagem do dia para a noite
 
-O botão de sol e lua altera a luz nos dois sentidos. Um tom de cobre aparece por instantes junto às montanhas, os raios perdem intensidade e a lua sobe até o recorte da borda. O título, o cavaleiro e o horizonte ficam no lugar. Um segundo toque inverte o movimento em curso. A fotografia lunar é carregada na primeira escolha da noite.
+O botão de sol e lua altera a luz nos dois sentidos, em cerca de três segundos e meio. Ao anoitecer, um gradiente em luz suave tinge a gravura: o céu fica mais fundo, os raios passam do ouro ao cobre e a planície ganha um tom rosado. Depois o azul da noite cobre a paisagem, e a lua nasce por último, subindo de mais baixo até o recorte da borda. Ao amanhecer, a lua desce primeiro, a noite se desfaz sobre o cobre e o ouro volta aos raios. O papel, a barra e as linhas mudam de cor junto com o céu; a cor do texto troca de uma vez no meio da passagem, para não sumir contra o cinza intermediário. O título, o cavaleiro e o horizonte ficam no lugar. Um segundo toque inverte o movimento em curso. A fotografia lunar é carregada na primeira escolha da noite.
 
 ![Instante intermediário da troca de tema, com o ouro dos raios cedendo à luz azul sobre o mesmo viajante](../docs/crepusculo.webp)
 
-No índice e na leitura, um círculo se expande a partir do botão de tema ao anoitecer e se recolhe ao amanhecer nos navegadores compatíveis. Os caracteres e o papel mudam de cor juntos, de cada lado do círculo. A preferência de movimento reduzido do aparelho ou a composição estática do ateliê aplica o tema em um só passo.
+No índice e na leitura, um círculo se expande a partir do botão de tema ao anoitecer e se recolhe ao amanhecer nos navegadores compatíveis, em pouco mais de um segundo. Os caracteres e o papel mudam de cor juntos, de cada lado do círculo. A preferência de movimento reduzido do aparelho ou a composição estática do ateliê aplica o tema em um só passo.
 
 ## Inspeção da composição
 
