@@ -39,7 +39,7 @@ O botão de sol e lua altera a luz nos dois sentidos, em cerca de três segundos
 
 ![Instante intermediário do anoitecer: os raios já em cobre, a lua ainda apagada atrás do sol e o mesmo viajante na planície](../docs/crepusculo.webp)
 
-No índice e na leitura, um círculo se expande a partir do botão de tema ao anoitecer e se recolhe ao amanhecer nos navegadores compatíveis, em pouco mais de um segundo. Os caracteres e o papel mudam de cor juntos, de cada lado do círculo. A preferência de movimento reduzido do aparelho ou a composição estática do ateliê aplica o tema em um só passo.
+No índice e na leitura, um círculo se expande a partir do botão de tema ao anoitecer e se recolhe ao amanhecer nos navegadores compatíveis, em pouco mais de um segundo. Os caracteres e o papel mudam de cor juntos, de cada lado do círculo. Por decisão do autor (4 de dezembro de 2026), a passagem acontece mesmo quando o aparelho pede menos movimento, como no Windows com os efeitos de animação desligados. Só a composição estática do ateliê aplica o tema em um só passo. O deslocamento da paisagem com o mouse e a animação da lupa continuam respeitando o pedido de menos movimento.
 
 ## Inspeção da composição
 

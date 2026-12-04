@@ -36,10 +36,13 @@ const prefs = (key, value) => {
 };
 const scenes = landscapes();
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let darkTheme;
+let darkTheme, blendEnd;
+// A passagem dura até 3,4 s. Depois dela, a classe sai para que a regra de menos movimento
+// volte a valer para o resto da página.
 function appearance(dark, animate = false) {
+  clearTimeout(blendEnd);
   document.body.classList.toggle("theme-blend", animate);
+  if (animate) blendEnd = setTimeout(() => document.body.classList.remove("theme-blend"), 4500);
   document.body.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
   scenes.setNight(dark);
@@ -58,7 +61,9 @@ $("#appearance").onclick = () => {
   prefs("dark", darkTheme);
   const horizon = $("#solar-print").getBoundingClientRect();
   const skyInView = horizon.bottom > $("header").offsetHeight && horizon.top < innerHeight;
-  const animate = document.body.dataset.motion === "suave" && !reducedMotion.matches;
+  // Por decisão do autor, a troca de tema anima mesmo com o pedido de menos movimento do aparelho.
+  // Só a composição estática do ateliê aplica a nova luz de imediato.
+  const animate = document.body.dataset.motion === "suave";
   if (animate && !skyInView && document.startViewTransition) {
     document.startViewTransition(() => appearance(darkTheme));
   } else {
