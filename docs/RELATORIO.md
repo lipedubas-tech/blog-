@@ -35,8 +35,12 @@ O procedimento completo está no [guia de operação](OPERACAO.md). O [PR de imp
 
 ## Revisão da edição solar
 
-O ensaio visual local exercitou a página no Chrome com janelas de 1440 × 900, 820 × 1180, 390 × 844 e 320 × 690. Para esta inspeção foram usadas respostas locais controladas do acervo vazio e de três escritos fictícios ligados entre si. A revisão percorreu a lupa, o filtro por assunto, os pontos do mapa, a leitura e o tema escuro. Nas quatro larguras, o navegador decodificou as duas referências de tigres e a ilustração da rede ficou fora da área de interação dos nós. O texto e as fotos privadas do autor ficam fora do ensaio.
+O ensaio visual local exercitou a página no Chrome com janelas de 1440 × 900, 820 × 1180, 390 × 844 e 320 × 690. A inspeção usou o endereço local da prévia, com acervo vazio, três escritos fictícios e uma resposta controlada com 64 nós. A revisão percorreu o recorte lunar, a lupa dos tigres, o filtro por assunto, o atalho do celular e o retorno da leitura ao mapa. Nas quatro larguras, os tigres conservaram a proporção original e os nós permaneceram acessíveis. O texto e as fotos privadas do autor ficam fora do ensaio.
 
 O Playwright do projeto repete os percursos de leitura com o build Astro e bancos SQLite temporários. A suíte da paisagem verifica o tamanho de imagem escolhido pelo navegador, o carregamento sob demanda da lupa, o retorno de foco, a navegação por toque e o movimento reduzido. Também verifica a capa, a ordem, o rótulo da rede e a opção estática gravados no ateliê. O percurso da rede verifica o foco no título do escrito, o retorno do marcador em ocre ao título da Constelação e a abertura de um nó por teclado ou toque. O teste do pacote confere os caminhos individuais dos recursos públicos.
 
 [Capturas de desktop e celular, referências e crítica da composição](../design/IDENTIDADE-VISUAL.md).
+
+O workflow de verificação também guarda a interface Astro compilada no artefato `previa-de-leitura`, disponível por sete dias após a execução.
+
+Na revisão do Arquivo, o ensaio local no Chrome mediu o grupo ocre em 576 × 806 px na janela de 1440 × 900 e em 390 × 546 px na de 390 × 844. As janelas de 820 e 320 px também conservaram as proporções e as patas da pintura. A pesquisa recebeu foco pelo atalho e abriu o escrito correspondente. Foram verificadas a transição durante o anoitecer, a inversão antes de terminar, a troca com a busca preenchida e a aplicação imediata do tema com movimento reduzido.

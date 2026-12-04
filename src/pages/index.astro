@@ -20,7 +20,7 @@ const art = base + "/assets/art/";
         <nav aria-label="Menu principal">
           <a href="#rede" data-graph-label>Constelação</a>
           <a href="#arquivo" data-archive-label>Arquivo</a>
-          <button id="appearance" type="button" aria-label="Tema escuro" aria-pressed="false" title="Tema escuro">◐</button>
+          <button id="appearance" type="button" aria-label="Tema escuro" aria-pressed="false" title="Tema escuro"><span class="phase-mark" aria-hidden="true"></span></button>
         </nav>
       </div>
     </header>
@@ -28,13 +28,14 @@ const art = base + "/assets/art/";
       <section id="inicio" aria-label="Abertura">
         <figure class="frontispiece">
           <div class="landscape">
-            <picture id="solar-print">
+            <div id="solar-print"><picture>
               <source media="(max-width: 650px)" srcset={art + "travessia-celular.webp 780w, " + art + "travessia-pequena.webp 440w"} sizes="100vw" />
               <img id="plate-image" src={art + "travessia-media.webp"}
                 srcset={art + "travessia-media.webp 1160w, " + art + "travessia.webp 2048w"} sizes="100vw"
-                data-master={art + "gravura-solar.webp"} width="2048" height="890" fetchpriority="high"
+                data-master={art + "gravura-solar.webp"} data-moon={art + "lua-mineral.webp"}
+                width="2048" height="890" fetchpriority="high"
                 alt="Raios de ouro atravessam o céu ultramarino. Um viajante a cavalo atravessa a planície riscada em tinta azul." />
-            </picture>
+            </picture><div class="night-layer" aria-hidden="true"></div></div>
             <button type="button" class="solar-lens" aria-label="Ampliar o sol" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
             <div class="hero-copy">
               <h1 data-name tabindex="-1">Fel.dubas</h1>
@@ -59,29 +60,45 @@ const art = base + "/assets/art/";
           <div class="network-margin">
             <h2 id="network-heading" data-graph-label tabindex="-1">Constelação</h2>
             <p>Siga um escrito até os textos aos quais ele responde.</p>
-            <label class="topic-control" hidden>Assunto <select id="topic"><option value="">Todos</option></select></label>
+            <div class="network-tools">
+              <label class="topic-control" hidden>Assunto <select id="topic"><option value="">Todos</option></select></label>
+              <a class="map-link" href="#mapa" hidden>Ir ao mapa <span aria-hidden="true">↓</span></a>
+            </div>
           </div>
-          <img class="network-tigers" src={art + "tigres-de-tinta.webp"}
-            srcset={art + "tigres-de-tinta-256.webp 256w, " + art + "tigres-de-tinta.webp 532w"}
-            sizes="(max-width: 650px) 29vw, (max-width: 1280px) 23vw, 288px"
-            width="532" height="685" loading="lazy" decoding="async"
-            alt="Três cabeças de tigre em tinta preta e marfim, de olhos voltados umas para as outras." />
+          <figure class="tiger-print">
+            <img class="network-tigers" src={art + "tigres-de-tinta.webp"}
+              srcset={art + "tigres-de-tinta-256.webp 256w, " + art + "tigres-de-tinta.webp 532w, " + art + "tigres-de-tinta-736.webp 736w"}
+              sizes="(max-width: 650px) min(100vw, 27rem), min(42vw, 39rem)"
+              data-master={art + "tigres-de-tinta-736.webp"} width="736" height="947"
+              loading="lazy" decoding="async"
+              alt="Três tigres em tinta preta e marfim. O de cima olha para baixo, e os outros dois se encaram de boca aberta." />
+            <button class="tiger-lens" type="button" aria-label="Ampliar os tigres" aria-haspopup="dialog" hidden>
+              <span aria-hidden="true">Ampliar <b>＋</b></span>
+            </button>
+          </figure>
           <div id="network" aria-busy="true"></div>
         </div>
       </section>
 
       <section id="arquivo" class="section library" aria-labelledby="archive-heading">
-        <h2 id="archive-heading" tabindex="-1">O arquivo</h2>
-        <label class="search">Pesquisar <input id="query" name="busca" type="search" placeholder="Título ou assunto" /></label>
-        <div class="library-index">
-          <div id="filters" class="filters" role="group" aria-label="Forma do escrito"></div>
-          <div id="posts" aria-live="polite"></div>
+        <div class="archive-front">
+          <div class="archive-title">
+            <h2 id="archive-heading" tabindex="-1">O arquivo</h2>
+            <a href="#query" class="archive-jump">Ir à pesquisa <span aria-hidden="true">↓</span></a>
+          </div>
+          <img class="library-tigers" src={art + "tigres-em-ocre-500.webp"}
+            srcset={art + "tigres-em-ocre.webp 420w, " + art + "tigres-em-ocre-500.webp 500w"}
+            sizes="(max-width: 650px) 100vw, min(50vw, max(38vw, 64svh), 46rem)"
+            width="500" height="700" loading="lazy" decoding="async"
+            alt="Tigres de pelagem dourada avançam em grupo. O da frente pisa com as duas patas claras sobre o chão ocre." />
         </div>
-        <img class="library-tigers" src={art + "tigres-em-ocre.webp"}
-          srcset={art + "tigres-em-ocre-240.webp 240w, " + art + "tigres-em-ocre.webp 420w"}
-          sizes="(max-width: 650px) 24vw, (max-width: 1280px) 17vw, 208px"
-          width="420" height="588" loading="lazy" decoding="async"
-          alt="Tigres pintados em ocre e sépia se agrupam atrás de um animal de frente para o leitor." />
+        <div class="library-index">
+          <label class="search">Pesquisar <input id="query" name="busca" type="search" placeholder="Título ou assunto" /></label>
+          <div class="library-results">
+            <div id="filters" class="filters" role="group" aria-label="Forma do escrito"></div>
+            <div id="posts" aria-live="polite"></div>
+          </div>
+        </div>
       </section>
 
       <section id="reader" class="section" hidden></section>
@@ -101,7 +118,9 @@ const art = base + "/assets/art/";
         <h2 id="atlas-title">O sol e o viajante</h2>
         <form method="dialog"><button>Fechar</button></form>
       </div>
-      <div class="viewport" tabindex="0" role="region" aria-label="Percorrer a gravura ampliada"><div class="viewer-stage"><img alt="" width="864" height="1536" /></div></div>
+      <div class="viewport" tabindex="0" role="region" aria-label="Percorrer a gravura ampliada">
+        <div class="viewer-stage"><div class="viewer-plate"><img alt="" width="864" height="1536" /></div></div>
+      </div>
       <div class="viewer-tools">
         <div class="detail-picker" role="group" aria-label="Enquadrar detalhe">
           <button type="button" data-detail="paisagem">Paisagem</button>

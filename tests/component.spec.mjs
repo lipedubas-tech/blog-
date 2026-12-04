@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { fixture } from "./support.mjs";
 import { blank } from "../server/model.mjs";
+
+test.use({ actionTimeout: 10000 });
 test("percurso da rede, backlinks, fragmento sem título, isolamento do componente e teclado", async ({
   page,
 }, testInfo) => {
@@ -74,7 +76,7 @@ test("percurso da rede, backlinks, fragmento sem título, isolamento do componen
       page.locator("#network .star-chart").boundingBox(),
       page.locator(".network-tigers").boundingBox(),
     ]);
-    expect(map.x + map.width <= tigers.x + 1 || tigers.y + tigers.height <= map.y + 1).toBe(true);
+    expect(tigers.x + tigers.width <= map.x + 1 || tigers.y + tigers.height <= map.y + 1).toBe(true);
     const responseNode = page.locator("#network svg").getByRole("link", { name: "Uma resposta" });
     if (testInfo.project.use.hasTouch) await responseNode.tap();
     else await responseNode.press("Enter");
