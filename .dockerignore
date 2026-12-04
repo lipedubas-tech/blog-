@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+dist
+.astro
+.env*
+private
+*.sqlite*
+*.felbackup
+test-results
+tests
+docs
+design
+deploy

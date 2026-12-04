@@ -34,6 +34,30 @@ test("autorização, origem, expiração e revogação", async (t) => {
   f.db.exec("UPDATE sessions SET expires=0");
   assert.equal((await f.request(p, "GET", null, other)).status, 401);
 });
+test("o ateliê abre em /admin e o endereço antigo leva até ele", async (t) => {
+  const f = await setup(t),
+    admin = await f.request("/admin/");
+  assert.equal(admin.status, 200);
+  assert.match(await admin.text(), /Entrar no ateliê[\s\S]*src="\/admin\/studio\.js"/);
+  assert.equal((await f.request("/admin/studio.js")).status, 200);
+  for (const old of ["/studio", "/studio/", "/studio/studio.js"]) {
+    const r = await fetch(f.base + old, { redirect: "manual" });
+    assert.equal(r.status, 301, old);
+    assert.equal(r.headers.get("location"), "/admin/");
+  }
+});
+test("o limite de tentativas usa o cabeçalho do proxy somente quando configurado", async (t) => {
+  const attempt = (f, address) =>
+    f.request("/api/auth/login", "POST", { email: "x@example.invalid", password: "errada" }, "", { "X-Real-IP": address });
+  const direct = await setup(t);
+  for (let i = 0; i < 8; i++) assert.equal((await attempt(direct, "198.51.100." + i)).status, 401);
+  assert.equal((await attempt(direct, "198.51.100.99")).status, 429);
+  const proxied = await fixture(0, { CLIENT_IP_HEADER: "x-real-ip" });
+  t.after(() => proxied.close());
+  for (let i = 0; i < 8; i++) assert.equal((await attempt(proxied, "203.0.113.7")).status, 401);
+  assert.equal((await attempt(proxied, "203.0.113.7")).status, 429);
+  assert.equal((await attempt(proxied, "203.0.113.8")).status, 401);
+});
 test("publicação explícita, concorrência, histórico e isolamento do grafo e mídia", async (t) => {
   const f = await setup(t),
     cookie = await f.sign(),
@@ -195,6 +219,15 @@ test("backup diário criptografado, repetição, restauração em banco separado
   assert.equal(restored.prepare("SELECT count(*) n FROM sessions").get().n, 0);
   restored.close();
   await assert.rejects(transfer("restore", source, dest, key));
+});
+test("a retenção de backups segue BACKUP_DAYS", async (t) => {
+  const f = await setup(t),
+    folder = join(f.dir, "retencao"),
+    config = { DB_PATH: f.dbPath, BACKUP_DIR: folder, BACKUP_KEY_HEX: randomBytes(32).toString("hex"), BACKUP_DAYS: "2" };
+  for (let day = 1; day <= 5; day++) await backupDay(config, new Date(Date.UTC(2026, 11, day, 12)));
+  assert.deepEqual(readdirSync(folder).sort(), [
+    "archive-2026-12-03.felbackup", "archive-2026-12-04.felbackup", "archive-2026-12-05.felbackup",
+  ]);
 });
 test("agendamento exige revisão exata, edição cancela e o relógio publica somente a revisão confirmada", async (t) => {
   const f = await setup(t),

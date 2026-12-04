@@ -123,8 +123,8 @@ test("a noite troca o sol pela lua e a lupa preserva os detalhes dos três tigre
     await page.keyboard.press("Escape");
     await expect(tigerLens).toBeFocused();
     await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator(".night-layer")).toHaveCSS("opacity", "0");
-    expect(await page.locator(".night-layer").evaluate((layer) => layer.getAnimations().length)).toBe(0);
     await page.reload();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByRole("button", { name: "Ampliar o sol" })).toBeVisible();
@@ -179,6 +179,33 @@ test("o crepúsculo avança e recua, inclusive com uma segunda troca durante a p
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     expect(await night.evaluate((layer) => layer.getAnimations().length)).toBe(0);
   } finally {
+    await f.close();
+  }
+});
+
+test("o crepúsculo anima mesmo com menos movimento pedido e antes de o serviço responder", async ({ page }, testInfo) => {
+  const f = await fixture();
+  try {
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    await page.route("**/api/public/**", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto(f.base);
+    const toggle = page.getByRole("button", { name: "Tema escuro" });
+    if (testInfo.project.use.hasTouch) await toggle.tap();
+    else await toggle.click();
+    await expect(page.locator("body")).toHaveClass(/theme-blend/);
+    const night = page.locator(".night-layer");
+    expect(await night.evaluate((layer) => layer.getAnimations().length)).toBeGreaterThan(0);
+    release();
+    await expect(night).toHaveCSS("opacity", "1");
+    // Terminada a passagem, a classe sai e a regra de menos movimento volta a valer para o resto da página.
+    await expect(page.locator("body")).not.toHaveClass(/theme-blend/, { timeout: 6000 });
+  } finally {
+    await page.unrouteAll({ behavior: "ignoreErrors" });
     await f.close();
   }
 });

@@ -14,7 +14,7 @@ printf '%s' "$atelier_password" | node scripts/password.mjs >> .env
 unset atelier_password
 ```
 
-Execute `npm start` e abra `http://localhost:4322/studio/`. A conta por e-mail usa senha local e não depende de envio de e-mail. Para recuperar acesso, gere outro hash no host privado e encerre as sessões existentes. A aplicação faz bind em loopback por padrão. Em produção configure `ADMIN_ORIGIN` com a origem HTTPS do ateliê e `PUBLIC_ORIGIN` com a origem do leitor. Use TLS no proxy. Restrinja o acesso direto à porta interna. Só ative `TRUST_LOOPBACK_PROXY=true` para um proxy local que substitua o cabeçalho de encaminhamento com o endereço real. A limitação por IP pode agrupar leitores que compartilham a rede.
+Execute `npm start` e abra `http://localhost:4322/admin/`. A conta por e-mail usa senha local e não depende de envio de e-mail. Para recuperar acesso, gere outro hash no host privado e encerre as sessões existentes. A aplicação faz bind em loopback por padrão. Em produção configure `ADMIN_ORIGIN` com a origem HTTPS do ateliê e `PUBLIC_ORIGIN` com a origem do leitor. Use TLS no proxy. Restrinja o acesso direto à porta interna. Só ative `TRUST_LOOPBACK_PROXY=true` para um proxy local que substitua o cabeçalho de encaminhamento com o endereço real. Em uma plataforma cujo proxy sobrescreve um cabeçalho com o endereço do visitante, informe o nome dele em `CLIENT_IP_HEADER` (no Railway, `x-real-ip`). Não use essa opção sem proxy na frente, porque o visitante poderia escolher o próprio endereço. A limitação por IP pode agrupar leitores que compartilham a rede.
 
 ## Escrever, testar um design e publicar
 
@@ -40,7 +40,7 @@ A área **Assistente** funciona por trecho. Escolha o bloco, revise o que será 
 
 ## GitHub Pages e hospedagem
 
-O caminho gratuito escolhido para o servidor está em [Hospedagem](HOSPEDAGEM.md): Oracle Cloud Always Free, endereço DuckDNS, Caddy com HTTPS automático e serviço systemd instalados por `deploy/instalar.sh`. Esse servidor já entrega leitura e ateliê no mesmo endereço; o Pages é opcional.
+O caminho gratuito escolhido para o servidor está em [Hospedagem](HOSPEDAGEM.md): plano Free do Railway, com imagem construída pelo `Dockerfile`, volume em `/data` e endereço `*.up.railway.app` com HTTPS. A alternativa com máquina virtual própria (Oracle Cloud, DuckDNS, Caddy e systemd por `deploy/instalar.sh`) está em [Máquina virtual](HOSPEDAGEM-VM.md). Em ambos os casos o servidor entrega leitura e ateliê no mesmo endereço; o Pages é opcional.
 
 O Pages hospeda a interface estática. O banco, as sessões e a entrega de e-mail precisam de uma instância Node persistente, com volume privado, TLS e um supervisor que reinicie o serviço. Crie o banco no host definitivo usando o fluxo de primeira abertura ou restaure um backup. Use `npm start` como processo principal. A conta de hospedagem, o remetente e o destino externo de backup devem estar sob controle do proprietário.
 
@@ -48,7 +48,7 @@ Após revisão do PR, habilite **Settings → Pages → GitHub Actions**, config
 
 ## Backup, exportação e transferência
 
-Gere uma chave independente de 32 bytes e guarde-a em cofre privado. Defina o hexadecimal em `BACKUP_KEY_HEX` e um volume separado em `BACKUP_DIR`. `npm start` verifica o backup ao iniciar e a cada hora, produz uma cópia diária AES-256-GCM e conserva cerca de 30 dias. Use volume externo ou replicado para sobreviver à perda da máquina. Teste uma restauração antes de depender dele. A chave de decifragem e as credenciais externas precisam de custódia independente. Falhas de backup são sinalizadas no stderr do processo.
+Gere uma chave independente de 32 bytes e guarde-a em cofre privado. Defina o hexadecimal em `BACKUP_KEY_HEX` e um volume separado em `BACKUP_DIR`. `npm start` verifica o backup ao iniciar e a cada hora, produz uma cópia diária AES-256-GCM e conserva cerca de 30 dias, ou o número de dias definido em `BACKUP_DAYS`. Use volume externo ou replicado para sobreviver à perda da máquina. Teste uma restauração antes de depender dele. A chave de decifragem e as credenciais externas precisam de custódia independente. Falhas de backup são sinalizadas no stderr do processo.
 
 Com os segredos já no arquivo privado e destinos novos:
 

@@ -15,7 +15,7 @@ test("escrever, salvar, confirmar, ler em sessão anônima e retirar", async ({
   const f = await fixture(await freePort()),
     reader = await browser.newContext({ viewport: page.viewportSize() });
   try {
-    await page.goto(f.base + "/studio/");
+    await page.goto(f.base + "/admin/");
     await page.getByLabel("E-mail").fill(f.email);
     await page.getByLabel("Senha").fill(f.password);
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
@@ -76,7 +76,7 @@ test("galeria privada, revisão de design e modelo reutilizável", async ({
 }) => {
   const f = await fixture(await freePort());
   try {
-    await page.goto(f.base + "/studio/");
+    await page.goto(f.base + "/admin/");
     await page.getByLabel("E-mail").fill(f.email);
     await page.getByLabel("Senha").fill(f.password);
     await page.getByRole("button", { name: "Entrar", exact: true }).click();

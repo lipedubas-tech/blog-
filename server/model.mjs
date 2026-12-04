@@ -15,7 +15,7 @@ import {
 } from "../public/assets/components.js";
 export const defaults = {
   name: "Fel.dubas",
-  intro: "Um arquivo de pensamentos em movimento.",
+  intro: "Arquivo de ideias para daqui 50 anos algum robô ou parente meu achar.",
   footer: "Fel.dubas",
   theme: "ultramarino",
   texture: "papel",
