@@ -35,9 +35,11 @@ Na página larga, uma amostra de 113 × 260 px do flanco esquerdo prolonga as li
 
 ## Passagem do dia para a noite
 
-O botão de sol e lua altera a luz nos dois sentidos. Um tom de cobre aparece por instantes junto às montanhas, os raios perdem intensidade e a lua sobe até o recorte da borda. O título, o cavaleiro e o horizonte ficam no lugar. Um segundo toque inverte o movimento em curso. A fotografia lunar é carregada na primeira escolha da noite.
+**Ver anoitecer** e **Ver amanhecer** aparecem sobre a gravura. O botão no cabeçalho também comanda a passagem. O sol dourado e a lua têm trajetórias próprias. O sol desce, diminui com a distância e passa atrás da serra. A lua sai de trás das montanhas e cresce até ocupar a borda superior. No caminho de volta, o cobre reaparece antes da chegada do sol. A duração é de 1,8 s e um segundo toque pode inverter a travessia a qualquer momento. [Assistir à gravação da prévia no celular](../docs/dia-e-noite.mp4).
 
-![Instante intermediário da troca de tema, com o ouro dos raios cedendo à luz azul sobre o mesmo viajante](../docs/crepusculo.webp)
+Os raios foram separados da gravura original. O trecho que estava fora da margem foi completado por reflexão para que o disco pudesse aparecer inteiro durante o percurso. A serra e o cavaleiro ficam numa chapa fixa, com recortes próprios para celular e desktop. Em telas estreitas o sol passa pela direita, ao lado do título. A fotografia lunar é solicitada na primeira escolha da noite. Os controles **Sol**, **Lua** e **Viajante** da legenda abrem a lupa.
+
+![Instante intermediário com o disco de ouro inteiro descendo atrás da serra, o céu em cobre e o viajante sobre a planície](../docs/crepusculo.webp)
 
 No índice e na leitura, um círculo se expande a partir do botão de tema ao anoitecer e se recolhe ao amanhecer nos navegadores compatíveis. Os caracteres e o papel mudam de cor juntos, de cada lado do círculo. A preferência de movimento reduzido do aparelho ou a composição estática do ateliê aplica o tema em um só passo.
 

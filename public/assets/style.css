@@ -403,6 +403,7 @@ nav a:hover { text-decoration: underline; }
   background: #29498f;
 }
 #solar-print {
+  --twilight-x: 57%;
   position: absolute;
   inset: 0;
   z-index: -2;
@@ -414,7 +415,6 @@ nav a:hover { text-decoration: underline; }
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  --moon-crop: -32%;
 }
 #solar-print.lunar-print .night-layer { opacity: 1; }
 .night-layer, .viewer-plate.lunar-print {
@@ -429,7 +429,7 @@ nav a:hover { text-decoration: underline; }
   mix-blend-mode: luminosity;
   mask-image: linear-gradient(to bottom, transparent 60%, #000 68%);
 }
-.night-layer > .moon-disc, .viewer-plate.lunar-print::after {
+.viewer-plate.lunar-print::after {
   position: absolute;
   pointer-events: none;
   top: 0;
@@ -438,43 +438,60 @@ nav a:hover { text-decoration: underline; }
   aspect-ratio: 748 / 744;
   height: auto;
 }
-.night-layer > .moon-disc {
-  opacity: 0;
-  transform: translateY(calc(var(--moon-crop) + 9%));
-}
-.lunar-print .night-layer > .developed {
-  opacity: 1;
-  transform: translateY(var(--moon-crop));
-}
 .viewer-plate.lunar-print::after {
   content: "";
   background: url("art/lua-mineral.webp") center / contain no-repeat;
 }
 .viewer-plate.lunar-print::after, .moon-disc { clip-path: ellipse(46.6% 46.6% at 50.6% 49.5%); }
-.lunar-print + .solar-lens { left: 74%; color: #edf1ff; }
-.lunar-print + .solar-lens span { background: #1a304bd9; }
-.lunar-print + .solar-lens:where(:hover,:focus-visible) span { color: white; background: #142a4a; }
+.sky-orbits {
+  --sun-x: 77.64%;
+  --sunset-x: 54%;
+  --sun-y: -15.6%;
+  --sun-width: 59.56%;
+  --moon-width: 34%;
+  --moon-y: 14%;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 66%, 95% 63%, 90% 63%, 85% 67%, 80% 61%,
+    75% 67%, 70% 68%, 65% 67%, 60% 67%, 55% 67%, 50% 67%, 45% 66%, 40% 66%,
+    35% 68%, 30% 68%, 25% 68%, 20% 67%, 15% 63%, 10% 63%, 5% 67%, 0 63%);
+}
+.sun-path, .moon-path { position: absolute; inset: 0; transform-origin: 0 0; }
+.sun-path { transform: translate(var(--sun-x), var(--sun-y)); }
+.sun-path img, .moon-path img { display: block; max-width: none; height: auto; transform: translate(-50%, -50%); }
+.sun-path img { width: var(--sun-width); }
+.moon-path img { width: var(--moon-width); }
+.moon-path { transform: translate(97%, 88%) scale(.18); }
+.lunar-print .sun-path { transform: translate(var(--sunset-x), 88%) scale(.15); }
+.lunar-print .moon-path.developed { transform: translate(75%, var(--moon-y)); }
+.author-cover .sky-orbits { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   body[data-motion="suave"] #solar-print {
     transform: translateX(var(--drift, 0%)) scale(1.012);
     transition: transform 480ms ease-out;
   }
   body.theme-blend[data-motion="suave"] .night-layer {
-    transition: opacity 720ms cubic-bezier(.32, 0, .18, 1);
+    transition: opacity 1050ms ease-in-out;
   }
+  body.dark.theme-blend[data-motion="suave"] .night-layer { transition-delay: 750ms; }
   body.theme-blend[data-motion="suave"] #solar-print::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 74% 63%, #c7834ba3, transparent 63%);
+    background: radial-gradient(ellipse at var(--twilight-x) 66%, #ffc16c 0%, #c27351dc 22%, #8c516bb8 46%, transparent 78%);
+    mask-image: linear-gradient(to bottom, black 55%, #000c 66%, transparent 79%);
     pointer-events: none;
     opacity: 0;
-    transition: opacity 650ms ease-in;
+    transition: opacity 850ms ease-in 800ms;
   }
-  body.theme-blend[data-motion="suave"] #solar-print.lunar-print::before { opacity: 1; transition-duration: 230ms; }
-  body.theme-blend[data-motion="suave"] .night-layer > .moon-disc {
-    transition: opacity 580ms ease-in-out, transform 820ms cubic-bezier(.23, .66, .22, 1);
-  }
+  body.theme-blend[data-motion="suave"] #solar-print.lunar-print::before { opacity: 1; transition: opacity 680ms ease-out; }
+  body.theme-blend[data-motion="suave"] .sun-path,
+  body.theme-blend[data-motion="suave"] .moon-path { transition: transform 1450ms cubic-bezier(.45, .05, .32, 1); }
+  body.theme-blend[data-motion="suave"] .sun-path { transition-delay: 350ms; }
+  body.dark.theme-blend[data-motion="suave"] .sun-path { transition-delay: 0s; }
+  body.dark.theme-blend[data-motion="suave"] .moon-path { transition-delay: 350ms; }
   body.theme-blend[data-motion="suave"] .phase-mark::after { transition: transform 460ms ease-in-out; }
   body.theme-blend[data-motion="suave"] #appearance::before { transition: opacity 300ms ease; }
   body.theme-blend[data-motion="suave"] .star-spread { transition: background-color 600ms ease-out; }
@@ -493,31 +510,40 @@ nav a:hover { text-decoration: underline; }
   from { clip-path: circle(0 at calc(100% - var(--gutter) - 22px) 1.8rem); }
   to { clip-path: circle(150vmax at calc(100% - var(--gutter) - 22px) 1.8rem); }
 }
-.solar-lens {
+.sky-switch {
   position: absolute;
-  top: .55rem;
-  left: 77%;
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  color: #45370e;
+  inset: 0 0 auto auto;
+  width: 44%;
+  height: clamp(6.5rem, 15vw, 13rem);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: clamp(.7rem, 2vw, 1.6rem) var(--gutter);
   background: transparent;
+  -webkit-tap-highlight-color: transparent;
   border: 0;
-  cursor: zoom-in;
 }
-.solar-lens span {
-  display: grid;
-  place-items: center;
-  width: 1.65rem;
-  height: 1.65rem;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  background: #f5db95bd;
-  font: 1.15rem/1 system-ui, sans-serif;
+.sky-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  padding: .48rem .85rem;
+  white-space: nowrap;
+  border: 1px solid #e8d49e99;
+  border-radius: 2rem;
+  color: #fff4d4;
+  background: #152947ed;
+  font: 500 .875rem/1.3 system-ui, sans-serif;
 }
-.solar-lens:where(:hover,:focus-visible) span { color: #1f242c; background: #ffebac; }
-@media (max-width: 650px) { .solar-lens { left: 83%; top: .25rem; } }
+.sky-action::before {
+  content: ""; width: .85em; height: .85em; border-radius: 50%;
+  border: 1px solid #f1ce81; background: linear-gradient(to top, #f1ce81 50%, transparent 50%);
+}
+.dark .sky-action::before { transform: rotate(180deg); }
+.sky-switch:hover .sky-action { background: #203d62; }
+.sky-switch:active .sky-action { border-color: #ffe3a2; }
+.sky-switch:focus-visible { outline: none; }
+.sky-switch:focus-visible .sky-action { outline: 3px solid #fff4d4; outline-offset: 3px; }
 .author-cover::after {
   content: "";
   position: absolute;
@@ -906,9 +932,15 @@ body.immersive .reading-return img { display: none; }
   nav { font-size: .85rem; }
   .landscape { min-height: 130.77vw; }
   .landscape picture img { object-position: center top; }
-  .night-layer { --moon-crop: -40%; }
-  .night-layer > .moon-disc { width: 65%; right: -8%; }
-  #solar-print.lunar-print + .solar-lens { left: 82%; }
+  #solar-print { --twilight-x: 88%; }
+  .sky-orbits {
+    --sun-x: 87.44%; --sun-y: -9.1%; --sun-width: 123.2%; --sunset-x: 91%;
+    --moon-width: 65%; --moon-y: 5%;
+    clip-path: polygon(0 0, 100% 0, 100% 64%, 95% 64%, 90% 65%, 85% 67%, 80% 69%,
+      75% 70%, 65% 70%, 60% 70%, 55% 69%, 50% 69%, 45% 67%, 40% 69%, 35% 70%,
+      30% 69%, 20% 69%, 10% 69%, 5% 70%, 0 69%);
+  }
+  .sky-switch { width: 60%; height: clamp(5.5rem, 27vw, 9rem); }
   .night-layer picture img { mask-image: linear-gradient(to bottom, transparent 61%, #000 69%); }
   .hero-copy {
     width: min(83%, 28rem);

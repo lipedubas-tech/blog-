@@ -53,7 +53,7 @@ function followSystemTheme() {
 }
 followSystemTheme();
 systemTheme.addEventListener("change", followSystemTheme);
-$("#appearance").onclick = () => {
+function switchTheme() {
   darkTheme = !darkTheme;
   prefs("dark", darkTheme);
   const horizon = $("#solar-print").getBoundingClientRect();
@@ -64,7 +64,9 @@ $("#appearance").onclick = () => {
   } else {
     appearance(darkTheme, animate);
   }
-};
+}
+$("#appearance").addEventListener("click", switchTheme);
+$(".sky-switch").addEventListener("click", switchTheme);
 function library() {
   const group = $("#filters");
   group.replaceChildren();
