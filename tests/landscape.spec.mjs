@@ -140,30 +140,48 @@ test("o crepúsculo avança e recua, inclusive com uma segunda troca durante a p
     await page.goto(f.base);
     await expect(page.locator("body")).toHaveAttribute("data-motion", "suave");
     const night = page.locator(".night-layer");
+    const sky = page.locator(".sky-orbits");
+    const centerY = (disc) => disc.evaluate((image) => {
+      const bounds = image.getBoundingClientRect();
+      const sky = image.closest(".sky-orbits").getBoundingClientRect();
+      return (bounds.top + bounds.height / 2 - sky.top) / sky.height;
+    });
+    const sun = sky.locator(".sun-path img");
+    const moon = sky.locator(".moon-path img");
+    await sun.evaluate((img) => img.decode());
+    const noon = await centerY(sun);
+    expect(noon).toBeLessThan(0);
+    const sunset = page.getByRole("button", { name: "Ver anoitecer", exact: true });
     const toggle = page.getByRole("button", { name: "Tema escuro" });
     await expect(night).toHaveCSS("opacity", "0");
-    await night.evaluate((layer) => {
+    await sky.locator(".sun-path").evaluate((layer) => {
       function sample(event) {
-        if (event.target !== layer || event.propertyName !== "opacity") return;
+        if (event.target !== layer || event.propertyName !== "transform") return;
         layer.removeEventListener("transitionrun", sample);
-        const fade = layer.getAnimations().find((animation) => animation.transitionProperty === "opacity");
-        fade.pause();
-        fade.currentTime = fade.effect.getTiming().duration / 2;
+        const orbit = layer.getAnimations().find((a) => a.transitionProperty === "transform");
+        orbit.pause();
+        orbit.currentTime = orbit.effect.getTiming().duration * .45;
       }
       layer.addEventListener("transitionrun", sample);
     });
-    if (testInfo.project.use.hasTouch) await toggle.tap();
-    else await toggle.press("Enter");
-    await expect.poll(() => night.evaluate((layer) =>
-      layer.getAnimations().some((animation) => animation.playState === "paused"))).toBe(true);
-    const opacity = await night.evaluate((layer) => Number(getComputedStyle(layer).opacity));
-    expect(opacity).toBeGreaterThan(0);
-    expect(opacity).toBeLessThan(1);
-    await expect(night.locator(".moon-disc")).toHaveClass(/developed/);
-    await toggle.press("Enter");
+    if (testInfo.project.use.hasTouch) await sunset.tap();
+    else await sunset.press("Enter");
+    await expect.poll(() => centerY(sun)).toBeGreaterThan(noon + .2);
+    expect(await centerY(sun)).toBeLessThan(.68);
+    await expect(sky.locator(".moon-path")).toHaveClass(/developed/);
+    const sunrise = page.getByRole("button", { name: "Ver amanhecer", exact: true });
+    await sunrise.press("Enter");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(night).toHaveCSS("opacity", "0");
-    await expect(toggle).toBeFocused();
+    await expect.poll(() => centerY(sun)).toBeCloseTo(noon, 2);
+    await expect(sunset).toBeFocused();
+
+    await toggle.press("Enter");
+    await expect.poll(() => centerY(sun)).toBeGreaterThan(.8);
+    await expect.poll(() => centerY(moon)).toBeLessThan(.2);
+    await sunrise.press("Enter");
+    await expect.poll(() => centerY(moon)).toBeGreaterThan(.8);
+    await expect.poll(() => centerY(sun)).toBeCloseTo(noon, 2);
 
     await page.locator(".archive-jump").press("Enter");
     const search = page.getByRole("searchbox");

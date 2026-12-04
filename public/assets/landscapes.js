@@ -3,7 +3,8 @@ export function landscapes() {
   const picture = document.querySelector("#solar-print");
   const image = document.querySelector("#plate-image");
   const nightLayer = picture.querySelector(".night-layer");
-  const lens = scene.querySelector(".solar-lens");
+  const skySwitch = scene.querySelector(".sky-switch");
+  const moonPath = picture.querySelector(".moon-path");
   const tigerLens = document.querySelector(".tiger-lens");
   const tigers = document.querySelector(".network-tigers");
   const caption = document.querySelector(".plate-actions");
@@ -37,9 +38,10 @@ export function landscapes() {
     const disc = new Image(748, 744);
     disc.className = "moon-disc";
     disc.alt = "";
-    disc.onload = () => disc.classList.add("developed");
+    disc.onload = () => moonPath.classList.add("developed");
     disc.src = moon.src;
-    nightLayer.append(terrain, disc);
+    nightLayer.append(terrain);
+    moonPath.append(disc);
   }
 
   function frame(x, y) {
@@ -82,11 +84,7 @@ export function landscapes() {
       if (request === version) enlarged.alt = "Não foi possível carregar a gravura.";
     }
   }
-  lens.hidden = false;
-  lens.addEventListener("click", () => {
-    opener = lens;
-    show("sol");
-  });
+  skySwitch.hidden = false;
   tigerLens.hidden = false;
   tigerLens.addEventListener("click", () => {
     opener = tigerLens;
@@ -143,7 +141,8 @@ export function landscapes() {
         image.alt = plate.alt;
         document.querySelector("#plate-title").textContent = plate.title;
       }
-      lens.setAttribute("aria-label", night ? "Ampliar a lua" : "Ampliar o sol");
+      skySwitch.firstElementChild.textContent = night ? "Ver amanhecer" : "Ver anoitecer";
+      caption.querySelector('[data-detail="sol"]').setAttribute("aria-label", night ? "Ampliar a lua" : "Ampliar o sol");
       for (const button of document.querySelectorAll('[data-detail="sol"]'))
         button.textContent = night ? "Lua" : "Sol";
       if (viewer.open && view !== "capa" && view !== "tigres") show(view);
@@ -157,7 +156,7 @@ export function landscapes() {
       image.src = url;
       image.alt = cover.alt;
       scene.classList.add("author-cover");
-      lens.hidden = true;
+      skySwitch.hidden = true;
       document.querySelector("#plate-title").textContent = "Capa do autor";
       caption.querySelector('[data-detail="capa"]').hidden = false;
     },

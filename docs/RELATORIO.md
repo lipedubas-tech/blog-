@@ -44,3 +44,5 @@ O Playwright do projeto repete os percursos de leitura com o build Astro e banco
 O workflow de verificação também guarda a interface Astro compilada no artefato `previa-de-leitura`, disponível por sete dias após a execução.
 
 Na revisão do Arquivo, o ensaio local no Chrome mediu o grupo ocre em 576 × 806 px na janela de 1440 × 900 e em 390 × 546 px na de 390 × 844. As janelas de 820 e 320 px também conservaram as proporções e as patas da pintura. A pesquisa recebeu foco pelo atalho e abriu o escrito correspondente. Foram verificadas a transição durante o anoitecer, a inversão antes de terminar, a troca com a busca preenchida e a aplicação imediata do tema com movimento reduzido.
+
+A revisão seguinte acompanhou as posições dos dois discos, a passagem do sol atrás da serra, o amanhecer e a inversão a meio caminho. No celular de 390 px, o centro do sol atravessou a metade da altura da paisagem durante o pôr do sol. O percurso foi verificado em quatro larguras com teclado e toque emulado. A gravação contém dois acionamentos na página executável. [Ver o anoitecer e o amanhecer](dia-e-noite.mp4).

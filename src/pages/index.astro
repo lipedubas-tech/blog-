@@ -12,7 +12,7 @@ const art = base + "/assets/art/";
     <title>Fel.dubas · Arquivo de pensamentos</title>
     <link rel="stylesheet" href={base + "/assets/style.css"} />
   </head>
-  <body data-texture="papel">
+  <body data-texture="papel" data-motion="suave">
     <a href="#main" class="skip">Pular para o conteúdo</a>
     <header>
       <div class="bar">
@@ -35,8 +35,14 @@ const art = base + "/assets/art/";
                 data-master={art + "gravura-solar.webp"} data-moon={art + "lua-mineral.webp"}
                 width="2048" height="890" fetchpriority="high"
                 alt="Raios de ouro atravessam o céu ultramarino. Um viajante a cavalo atravessa a planície riscada em tinta azul." />
-            </picture><div class="night-layer" aria-hidden="true"></div></div>
-            <button type="button" class="solar-lens" aria-label="Ampliar o sol" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
+            </picture>
+              <div class="night-layer" aria-hidden="true"></div>
+              <div class="sky-orbits" aria-hidden="true">
+                <div class="sun-path"><img src={art + "sol-em-raios.webp"} width="820" height="1065" alt="" /></div>
+                <div class="moon-path"></div>
+              </div>
+            </div>
+            <button type="button" class="sky-switch" hidden><span class="sky-action">Ver anoitecer</span></button>
             <div class="hero-copy">
               <h1 data-name tabindex="-1">Fel.dubas</h1>
               <p id="intro">Um arquivo de pensamentos em movimento.</p>
@@ -47,7 +53,7 @@ const art = base + "/assets/art/";
             <span id="plate-title">O sol e o viajante</span>
             <div class="plate-actions" role="group" aria-label="Ampliar a gravura" hidden>
               <button type="button" data-detail="paisagem" aria-label="Ampliar a paisagem" aria-haspopup="dialog">Ampliar</button>
-              <button type="button" data-detail="sol" aria-haspopup="dialog">Sol</button>
+              <button type="button" data-detail="sol" aria-label="Ampliar o sol" aria-haspopup="dialog">Sol</button>
               <button type="button" data-detail="viajante" aria-haspopup="dialog">Viajante</button>
               <button type="button" data-detail="capa" hidden>Capa</button>
             </div>

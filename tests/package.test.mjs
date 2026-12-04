@@ -8,7 +8,7 @@ test("o pacote de leitura contém exclusivamente recursos públicos identificado
     .filter((entry) => entry.isFile())
     .map((entry) => relative("public/assets", join(entry.parentPath, entry.name)).split(sep).join("/"));
   assert.deepEqual(files.sort(), [
-    "art/flanco-ocre.webp", "art/gravura-solar.webp", "art/lua-mineral.webp", "art/papel.webp", "art/tinta-ultramarina.webp",
+    "art/flanco-ocre.webp", "art/gravura-solar.webp", "art/lua-mineral.webp", "art/papel.webp", "art/sol-em-raios.webp", "art/tinta-ultramarina.webp",
     "art/tigres-de-tinta.webp", "art/tigres-de-tinta-736.webp",
     "art/tigres-de-tinta-256.webp", "art/tigres-em-ocre.webp", "art/tigres-em-ocre-240.webp",
     "art/tigres-em-ocre-500.webp", "art/travessia-celular.webp", "art/travessia-media.webp",
