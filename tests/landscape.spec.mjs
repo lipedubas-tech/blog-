@@ -20,6 +20,7 @@ test("paisagens sem ampliação, atalhos ou filtros vazios", async ({ page }, te
     expect(source).toMatch((w <= 650 && w <= h) || w / h <= .8
       ? /travessia-(pequena|celular)\.webp$/ : /travessia(-media)?\.webp$/);
     expect(requests).not.toContain("/assets/art/gravura-solar.webp");
+    expect(requests).not.toContain("/assets/art/retorno.webp");
     expect(requests).not.toContain("/assets/art/lua-mineral.webp");
     expect(requests).not.toContain("/assets/relevo.webp");
     for (const [selector, source] of [
@@ -69,6 +70,32 @@ test("paisagens sem ampliação, atalhos ou filtros vazios", async ({ page }, te
     await expect(page).toHaveURL(f.base + "/");
     await expect(page.locator("#main")).not.toContainText("Relevo");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally {
+    await f.close();
+  }
+});
+
+test("a vinheta toca uma vez, aceita pular e só repete a pedido", async ({ page }, testInfo) => {
+  const f = await fixture();
+  try {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(f.base);
+    const film = page.locator("#opening");
+    await expect(film).toBeVisible();
+    await expect.poll(() => film.evaluate(el => Number(el.style.getPropertyValue("--elapsed")))).toBeGreaterThan(.01);
+    await page.getByRole("button", { name: "Pular abertura" }).click();
+    await expect(film).toBeHidden();
+    await page.reload();
+    await expect(page.locator("#network .chart-empty")).toBeVisible();
+    await expect(film).toBeHidden();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(f.base + "/?abertura=1");
+    await expect(film).toBeVisible();
+    if (testInfo.project.name !== "desktop") await page.keyboard.press("Escape");
+    await expect(film).toBeHidden({ timeout: 12000 });
+    await expect(page.locator("#inicio h1")).toBeInViewport();
+    await page.goto(f.base + "/?abertura=1#arquivo");
+    await expect(film).toBeHidden();
   } finally {
     await f.close();
   }
@@ -153,6 +180,7 @@ test("o crepúsculo avança e recua, inclusive com uma segunda troca durante a p
     await page.route("**/api/public/archive", (route) => route.fulfill({ json: { ...archive, posts } }));
     await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
     await page.goto(f.base);
+    await page.keyboard.press("Escape");
     await expect(page.locator("body")).toHaveAttribute("data-motion", "suave");
     await expect(page.locator(".explore")).toHaveAttribute("href", "#texto/f1");
     await expect(page.locator("#filters")).toBeHidden();

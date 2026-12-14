@@ -336,6 +336,40 @@ body[data-theme="vinho"]:not(.dark) {
 }
 
 
+/* A vinheta não interfere nas medidas nem na rolagem do documento. */
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  isolation: isolate;
+  background: #06163a;
+  color: #fff6df;
+}
+#opening canvas { display: block; width: 100%; height: 100%; }
+#opening button {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  padding: 0 1rem;
+  min-height: 44px;
+  border-radius: 2rem;
+  border: 1px solid #fff2ce55;
+  background: #061330b8;
+  color: inherit;
+  font: 500 .86rem system-ui, sans-serif;
+}
+#opening button span { color: #f2d08e; margin-left: .55em; }
+#opening button:hover, #opening button:focus-visible { border-color: #f2d08e; }
+#opening::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: #ebc175;
+  transform: scaleX(var(--elapsed, 0));
+  transform-origin: left;
+}
+
 /* The web print keeps the rider inside the landscape at each aspect ratio. */
 :root {
   --display: Georgia, "Times New Roman", serif;

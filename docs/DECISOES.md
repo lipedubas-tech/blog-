@@ -1,5 +1,11 @@
 # Decisões de implementação
 
+## Vinheta O Retorno
+
+A estrela no olho do cavalo reaparece sobre o lago e conduz à capa real do blog. Duas gravuras originais geradas para a abertura compartilham um WebP de 551 KiB. A animação silenciosa dura 7,8 segundos e usa canvas, com limite de resolução e de quadros para reduzir o custo no celular.
+
+A vinheta aparece uma vez por sessão da aba. Um toque, a rolagem ou Esc liberam a leitura. Links internos para seções e textos, prévias incorporadas, economia de dados e movimento reduzido dispensam a reprodução automática. O endereço `/?abertura=1` permite rever a sequência. A vinheta encerra se a capa ou a ordem publicada for incompatível, se o ateliê desativar o movimento ou se a gravura demorar mais de 2,4 segundos para carregar.
+
 ## Abertura do viajante
 
 A rolagem aproxima o viajante na gravura original até o início da próxima seção. O texto e o atalho de leitura seguem o fluxo normal. O enquadramento usa uma linha do tempo de visualização em CSS e uma camada aderente, sem capturar eventos de rolagem ou exigir vídeo. A composição vertical também atende tablets em pé. No tema noturno, uma estrela permanece acima da serra quando a lua sai do quadro.
