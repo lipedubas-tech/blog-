@@ -42,9 +42,12 @@ export function createApp(env = process.env, remoteFetch = fetch) {
   const setting = (k) =>
     get("SELECT value FROM settings WHERE key=?", k)?.value;
   run("INSERT OR IGNORE INTO settings VALUES(?,?)", "rateSalt", token());
+  // Atrás de um proxy que sobrescreve o cabeçalho (X-Real-IP no Railway), use o endereço que ele informa.
+  const clientAddress = (req) =>
+    (env.CLIENT_IP_HEADER && req.get(env.CLIENT_IP_HEADER)?.trim()) || req.ip || "";
   const fingerprint = (req) =>
     createHmac("sha256", setting("rateSalt"))
-      .update(req.ip || "")
+      .update(clientAddress(req))
       .digest("hex");
   const mail =
     env.SMTP_HOST && env.MAIL_FROM
@@ -248,7 +251,7 @@ export function createApp(env = process.env, remoteFetch = fetch) {
       403,
     );
     session(res);
-    res.redirect("/studio/");
+    res.redirect("/admin/");
   });
   app.use("/api/private", (req, res, next) => {
     check(
@@ -832,7 +835,9 @@ export function createApp(env = process.env, remoteFetch = fetch) {
       text: (await response.json()).choices?.[0]?.message?.content || "",
     });
   });
-  app.use("/studio", express.static(root + "studio"));
+  app.use("/admin", express.static(root + "studio"));
+  // Endereço anterior do ateliê, mantido para favoritos já salvos.
+  app.get(["/studio", "/studio/{*rest}"], (_, res) => res.redirect(301, "/admin/"));
   app.use("/shared", express.static(root + "public/assets"));
   app.use(express.static(root + "dist"));
   app.use((err, req, res, next) => {

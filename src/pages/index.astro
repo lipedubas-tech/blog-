@@ -9,10 +9,10 @@ const art = base + "/assets/art/";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5efdf" />
-    <title>Fel.dubas · Arquivo de pensamentos</title>
-    <link rel="stylesheet" href={base + "/assets/style.css"} />
+    <title>Fel.dubas · Arquivo de ideias</title>
+    <link rel="stylesheet" href={base + "/assets/style.css?v=leitura2"} />
   </head>
-  <body data-texture="papel">
+  <body data-texture="papel" data-motion="suave">
     <a href="#main" class="skip">Pular para o conteúdo</a>
     <header>
       <div class="bar">
@@ -32,26 +32,16 @@ const art = base + "/assets/art/";
               <source media="(max-width: 650px)" srcset={art + "travessia-celular.webp 780w, " + art + "travessia-pequena.webp 440w"} sizes="100vw" />
               <img id="plate-image" src={art + "travessia-media.webp"}
                 srcset={art + "travessia-media.webp 1160w, " + art + "travessia.webp 2048w"} sizes="100vw"
-                data-master={art + "gravura-solar.webp"} data-moon={art + "lua-mineral.webp"}
+                data-moon={art + "lua-mineral.webp"}
                 width="2048" height="890" fetchpriority="high"
                 alt="Raios de ouro atravessam o céu ultramarino. Um viajante a cavalo atravessa a planície riscada em tinta azul." />
             </picture><div class="night-layer" aria-hidden="true"></div></div>
-            <button type="button" class="solar-lens" aria-label="Ampliar o sol" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
             <div class="hero-copy">
               <h1 data-name tabindex="-1">Fel.dubas</h1>
-              <p id="intro">Um arquivo de pensamentos em movimento.</p>
-              <a class="explore" href="#rede">Explorar a <span data-graph-label>Constelação</span></a>
+              <p id="intro">Arquivo de ideias para daqui 50 anos algum robô ou parente meu achar.</p>
+              <a class="explore" hidden>Ler o mais recente <span aria-hidden="true">→</span></a>
             </div>
           </div>
-          <figcaption class="plate-caption">
-            <span id="plate-title">O sol e o viajante</span>
-            <div class="plate-actions" role="group" aria-label="Ampliar a gravura" hidden>
-              <button type="button" data-detail="paisagem" aria-label="Ampliar a paisagem" aria-haspopup="dialog">Ampliar</button>
-              <button type="button" data-detail="sol" aria-haspopup="dialog">Sol</button>
-              <button type="button" data-detail="viajante" aria-haspopup="dialog">Viajante</button>
-              <button type="button" data-detail="capa" hidden>Capa</button>
-            </div>
-          </figcaption>
         </figure>
       </section>
 
@@ -59,7 +49,7 @@ const art = base + "/assets/art/";
         <div class="network-sheet">
           <div class="network-margin">
             <h2 id="network-heading" data-graph-label tabindex="-1">Constelação</h2>
-            <p>Siga um escrito até os textos aos quais ele responde.</p>
+            <p class="map-intro" hidden>Cada estrela abre um escrito. As linhas ligam textos que dialogam entre si.</p>
             <div class="network-tools">
               <label class="topic-control" hidden>Assunto <select id="topic"><option value="">Todos</option></select></label>
               <a class="map-link" href="#mapa" hidden>Ir ao mapa <span aria-hidden="true">↓</span></a>
@@ -69,12 +59,9 @@ const art = base + "/assets/art/";
             <img class="network-tigers" src={art + "tigres-de-tinta.webp"}
               srcset={art + "tigres-de-tinta-256.webp 256w, " + art + "tigres-de-tinta.webp 532w, " + art + "tigres-de-tinta-736.webp 736w"}
               sizes="(max-width: 650px) min(100vw, 27rem), min(42vw, 39rem)"
-              data-master={art + "tigres-de-tinta-736.webp"} width="736" height="947"
+              width="736" height="947"
               loading="lazy" decoding="async"
               alt="Três tigres em tinta preta e marfim. O de cima olha para baixo, e os outros dois se encaram de boca aberta." />
-            <button class="tiger-lens" type="button" aria-label="Ampliar os tigres" aria-haspopup="dialog" hidden>
-              <span aria-hidden="true">Ampliar <b>＋</b></span>
-            </button>
           </figure>
           <div id="network" aria-busy="true"></div>
         </div>
@@ -84,7 +71,7 @@ const art = base + "/assets/art/";
         <div class="archive-front">
           <div class="archive-title">
             <h2 id="archive-heading" tabindex="-1">O arquivo</h2>
-            <a href="#query" class="archive-jump">Ir à pesquisa <span aria-hidden="true">↓</span></a>
+            <a href="#query" class="archive-jump" hidden>Pesquisar no arquivo <span aria-hidden="true">↓</span></a>
           </div>
           <img class="library-tigers" src={art + "tigres-em-ocre-500.webp"}
             srcset={art + "tigres-em-ocre.webp 420w, " + art + "tigres-em-ocre-500.webp 500w"}
@@ -93,9 +80,9 @@ const art = base + "/assets/art/";
             alt="Tigres de pelagem dourada avançam em grupo. O da frente pisa com as duas patas claras sobre o chão ocre." />
         </div>
         <div class="library-index">
-          <label class="search">Pesquisar <input id="query" name="busca" type="search" placeholder="Título ou assunto" /></label>
+          <label class="search" hidden>Pesquisar <input id="query" name="busca" type="search" placeholder="Título ou assunto" /></label>
           <div class="library-results">
-            <div id="filters" class="filters" role="group" aria-label="Forma do escrito"></div>
+            <div id="filters" class="filters" hidden role="group" aria-label="Forma do escrito"></div>
             <div id="posts" aria-live="polite"></div>
           </div>
         </div>
@@ -105,7 +92,7 @@ const art = base + "/assets/art/";
       <template id="reader-signature">
         <a class="reading-return" href="#rede">
           <img src={art + "tigres-em-ocre-240.webp"} width="240" height="336" alt="" loading="lazy" decoding="async" />
-          <span>Voltar à <span data-graph-label>Constelação</span></span>
+          <span>Voltar ao mapa</span>
         </a>
       </template>
       <section id="correspondencia" class="section" hidden><h2>Correspondência</h2><div id="forms"></div></section>
@@ -113,28 +100,11 @@ const art = base + "/assets/art/";
     </main>
     <footer><span id="foot">Fel.dubas</span><a href="#inicio">Voltar ao início</a><a href="#privacidade">Privacidade</a></footer>
 
-    <dialog id="atlas-viewer" aria-labelledby="atlas-title">
-      <div class="viewer-head">
-        <h2 id="atlas-title">O sol e o viajante</h2>
-        <form method="dialog"><button>Fechar</button></form>
-      </div>
-      <div class="viewport" tabindex="0" role="region" aria-label="Percorrer a gravura ampliada">
-        <div class="viewer-stage"><div class="viewer-plate"><img alt="" width="864" height="1536" /></div></div>
-      </div>
-      <div class="viewer-tools">
-        <div class="detail-picker" role="group" aria-label="Enquadrar detalhe">
-          <button type="button" data-detail="paisagem">Paisagem</button>
-          <button type="button" data-detail="sol">Sol</button>
-          <button type="button" data-detail="viajante">Viajante</button>
-        </div>
-        <label class="zoom-control">Ampliação <input type="range" min="100" max="400" value="100" step="10" /><output>100%</output></label>
-      </div>
-    </dialog>
     <dialog id="privacy" aria-labelledby="privacy-title">
       <h2 id="privacy-title">Privacidade</h2>
       <p>A leitura é aberta. Preferências de leitura ficam neste navegador. Quando o serviço está ativo, leituras e transições são contadas por dia durante até 90 dias. Comentários são públicos. O serviço usa identificadores derivados do endereço de rede para limitar abuso e moderar bloqueios. E-mails de contato chegam ao responsável. A newsletter exige confirmação e oferece cancelamento com exclusão.</p>
       <form method="dialog"><button>Fechar</button></form>
     </dialog>
-    <script is:inline type="module" src={base + "/assets/reader.js"}></script>
+    <script is:inline type="module" src={base + "/assets/reader.js?v=leitura2"}></script>
   </body>
 </html>

@@ -10,10 +10,11 @@
 ## Revisão da página inicial
 
 - Ver o sol cortado pela borda e o viajante inteiro em celular e desktop. Conferir a posição do título e a ausência de rolagem horizontal.
-- Abrir os detalhes do sol e do viajante por teclado e toque, ajustar a ampliação, fechar com Escape e retomar o foco no controle usado. Conferir a preferência de movimento do sistema e a opção estática do ateliê.
+- Clicar ou tocar no céu, na capa e nos tigres sem abrir diálogos. Conferir a ausência de controles de ampliação na ordem de tabulação e o funcionamento do diálogo de privacidade.
+- Verificar o atalho para o escrito mais recente e a ausência de filtros redundantes. Sem textos, confirmar que a busca e os atalhos de leitura ficam ocultos.
 - Passar da abertura para a Constelação, filtrar por assunto, percorrer os nós, ler suas relações em lista e voltar do escrito ao mapa. Conferir o estado vazio com o acervo sem publicações.
 - Conferir a gravura em preto e marfim junto à rede, a pintura ocre no índice e seu recorte no retorno da leitura. Percorrer um nó e voltar ao título da Constelação pelo teclado. Verificar os temas claro e escuro e uma capa publicada pelo ateliê. O relevo fica fora do pacote da interface.
-- Entrar com o aparelho em tema escuro, abrir a lua e o viajante, trocar para o tema claro e recarregar. A escolha permanece. Uma capa própria do ateliê tem prioridade sobre a paisagem.
-- Conferir a gravura completa, abrir seus detalhes por teclado ou toque e voltar ao mesmo controle. Usar o atalho do celular e navegar até um escrito em uma rede de 60 publicações com filtro ativo.
-- No Arquivo, ver o grupo ocre de orelhas a patas. Em 390 px, a pintura toca as duas bordas. Usar **Ir à pesquisa** pelo teclado, procurar um título entre 60 escritos e verificar que a filtragem preserva o enquadramento da pintura.
-- Alternar o tema pelo teclado e pelo toque, inverter a passagem antes do fim e recarregar. O céu acompanha a última escolha. No Arquivo, a troca conserva a busca e a posição de leitura. Com movimento reduzido ou composição estática, a nova luz aparece de imediato.
+- Entrar com o aparelho em tema escuro, ver a lua e o viajante, trocar para o tema claro e recarregar. A escolha permanece. Uma capa própria do ateliê tem prioridade sobre a paisagem.
+- Conferir a gravura completa em cada largura. Usar o atalho do celular e navegar até um escrito em uma rede de 60 publicações com filtro ativo.
+- No Arquivo, ver o grupo ocre de orelhas a patas. Em 390 px, a pintura toca as duas bordas. Usar **Pesquisar no arquivo** pelo teclado, procurar um título entre 60 escritos e verificar que a filtragem preserva o enquadramento da pintura.
+- Alternar o tema pelo teclado e pelo toque, inverter a passagem antes do fim e recarregar. O céu acompanha a última escolha. No Arquivo, a troca conserva a busca e a posição de leitura. Com composição estática, a nova luz aparece de imediato. Com movimento reduzido no aparelho, a passagem acontece do mesmo jeito, por decisão do autor.
