@@ -10,9 +10,13 @@ const art = base + "/assets/art/";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5efdf" />
     <title>Fel.dubas · Arquivo de ideias</title>
-    <link rel="stylesheet" href={base + "/assets/style.css?v=travessia2"} />
+    <link rel="stylesheet" href={base + "/assets/style.css?v=retorno1"} />
   </head>
   <body data-texture="papel" data-motion="suave">
+    <div id="opening" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" aria-label="Pular abertura">Pular <span aria-hidden="true">→</span></button>
+    </div>
     <a href="#main" class="skip">Pular para o conteúdo</a>
     <header>
       <div class="bar">
@@ -107,6 +111,7 @@ const art = base + "/assets/art/";
       <p>A leitura é aberta. Preferências de leitura ficam neste navegador. Quando o serviço está ativo, leituras e transições são contadas por dia durante até 90 dias. Comentários são públicos. O serviço usa identificadores derivados do endereço de rede para limitar abuso e moderar bloqueios. E-mails de contato chegam ao responsável. A newsletter exige confirmação e oferece cancelamento com exclusão.</p>
       <form method="dialog"><button>Fechar</button></form>
     </dialog>
+    <script is:inline type="module" src={base + "/assets/opening.js?v=retorno1"}></script>
     <script is:inline type="module" src={base + "/assets/reader.js?v=travessia2"}></script>
   </body>
 </html>
