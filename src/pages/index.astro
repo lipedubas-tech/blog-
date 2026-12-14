@@ -10,7 +10,7 @@ const art = base + "/assets/art/";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5efdf" />
     <title>Fel.dubas · Arquivo de ideias</title>
-    <link rel="stylesheet" href={base + "/assets/style.css?v=leitura2"} />
+    <link rel="stylesheet" href={base + "/assets/style.css?v=travessia1"} />
   </head>
   <body data-texture="papel" data-motion="suave">
     <a href="#main" class="skip">Pular para o conteúdo</a>
@@ -28,14 +28,16 @@ const art = base + "/assets/art/";
       <section id="inicio" aria-label="Abertura">
         <figure class="frontispiece">
           <div class="landscape">
-            <div id="solar-print"><picture>
-              <source media="(max-width: 650px)" srcset={art + "travessia-celular.webp 780w, " + art + "travessia-pequena.webp 440w"} sizes="100vw" />
-              <img id="plate-image" src={art + "travessia-media.webp"}
-                srcset={art + "travessia-media.webp 1160w, " + art + "travessia.webp 2048w"} sizes="100vw"
-                data-moon={art + "lua-mineral.webp"}
-                width="2048" height="890" fetchpriority="high"
-                alt="Raios de ouro atravessam o céu ultramarino. Um viajante a cavalo atravessa a planície riscada em tinta azul." />
-            </picture><div class="night-layer" aria-hidden="true"></div></div>
+            <div class="camera">
+              <div id="solar-print"><picture>
+                <source media="(max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5)" srcset={art + "travessia-celular.webp 780w, " + art + "travessia-pequena.webp 440w"} sizes="(prefers-reduced-motion: reduce) 100vw, 200vw" />
+                <img id="plate-image" src={art + "travessia-media.webp"}
+                  srcset={art + "travessia-media.webp 1160w, " + art + "travessia.webp 2048w"} sizes="(prefers-reduced-motion: reduce) 100vw, 220vw"
+                  data-moon={art + "lua-mineral.webp"}
+                  width="2048" height="890" fetchpriority="high"
+                  alt="Raios de ouro atravessam o céu ultramarino. Um viajante a cavalo atravessa a planície riscada em tinta azul." />
+              </picture><div class="night-layer" aria-hidden="true"></div></div>
+            </div>
             <div class="hero-copy">
               <h1 data-name tabindex="-1">Fel.dubas</h1>
               <p id="intro">Arquivo de ideias para daqui 50 anos algum robô ou parente meu achar.</p>

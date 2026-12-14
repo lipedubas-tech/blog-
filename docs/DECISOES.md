@@ -1,5 +1,11 @@
 # Decisões de implementação
 
+## Abertura do viajante
+
+A rolagem aproxima o viajante na gravura original até o início da próxima seção. O texto e o atalho de leitura seguem o fluxo normal. O enquadramento usa uma linha do tempo de visualização em CSS e uma camada aderente, sem capturar eventos de rolagem ou exigir vídeo. A composição vertical também atende tablets em pé. No tema noturno, uma estrela permanece acima da serra quando a lua sai do quadro.
+
+A aproximação requer suporte a `view-timeline` e `exit-crossing`, movimento suave no ateliê, a paisagem padrão em primeiro lugar e permissão de movimento no aparelho. Nos demais casos a gravura acompanha o fluxo normal, sem espaço extra. A troca manual de tema mantém a regra do crepúsculo. A resolução da gravura original limita a nitidez do plano próximo, sobretudo em tablets.
+
 A especificação original está preservada na raiz. As decisões a seguir distinguem o que funciona neste repositório do que exige uma conta ou infraestrutura permanente.
 
 | Decisão | Fundamentação e consequência |

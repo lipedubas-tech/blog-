@@ -405,11 +405,13 @@ nav a:hover { text-decoration: underline; }
   color: #fff4d6;
   background: #29498f;
 }
-#solar-print {
+.camera {
   position: absolute;
   inset: 0;
   z-index: -2;
+  overflow: hidden;
 }
+#solar-print { position: absolute; inset: 0; }
 .landscape picture { display: block; height: 100%; }
 .landscape picture img { width: 100%; height: 100%; object-fit: cover; object-position: 64% center; }
 .night-layer {
@@ -431,6 +433,33 @@ nav a:hover { text-decoration: underline; }
   filter: grayscale(.82) brightness(.72);
   mix-blend-mode: luminosity;
   mask-image: linear-gradient(to bottom, transparent 60%, #000 68%);
+}
+/* A estrela sobre a serra fica no quadro quando a lua sai pelo alto. */
+.night-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --pin: #fff6d9 0 .6px, transparent 1.2px;
+  --dust: #fbf1d69e 0 .4px, transparent 1px;
+  background:
+    radial-gradient(ellipse 1px 5px at 63% 56%, #ffe7a8, transparent),
+    radial-gradient(ellipse 4px 1px at 63% 56%, #ffe7a8, transparent),
+    radial-gradient(circle at 63% 56%, #ffeec5 1px, #e9c98436 2px, transparent 8px),
+    radial-gradient(circle at 8% 12%, var(--dust)),
+    radial-gradient(circle at 21% 7%, var(--pin)),
+    radial-gradient(circle at 34% 17%, var(--dust)),
+    radial-gradient(circle at 53% 31%, var(--pin)),
+    radial-gradient(circle at 49% 37%, var(--dust)),
+    radial-gradient(circle at 94% 25%, var(--dust)),
+    radial-gradient(circle at 81% 46%, var(--pin)),
+    radial-gradient(circle at 89% 52%, var(--dust)),
+    radial-gradient(circle at 77% 58%, var(--dust)),
+    radial-gradient(circle at 71% 51%, var(--pin)),
+    radial-gradient(circle at 66% 54%, var(--dust)),
+    radial-gradient(circle at 55% 60%, var(--dust)),
+    radial-gradient(circle at 47% 55%, var(--pin)),
+    radial-gradient(circle at 37% 61%, var(--dust));
 }
 .night-layer > .moon-disc {
   position: absolute;
@@ -455,6 +484,60 @@ nav a:hover { text-decoration: underline; }
     transform: translateX(var(--drift, 0%)) scale(1.012);
     transition: transform 480ms ease-out;
   }
+}
+/* Só a gravura fica presa ao quadro. O título e o link rolam com a página. */
+@supports (animation-timeline: view()) and (animation-range: exit-crossing 0px exit-crossing 1px) {
+  @media (prefers-reduced-motion: no-preference) {
+    body[data-motion="suave"] #inicio:first-child .landscape:not(.author-cover) {
+      --bar-height: calc(3.8rem + 1px);
+      --frame: max(27rem, 43.46vw, 100dvh - var(--bar-height));
+      --top: min(var(--bar-height), 100dvh - var(--frame));
+      --travel: min(72svh, 65vw);
+      --focus: 66% 84%;
+      --close: 2.2;
+      --pan: -15% -13%;
+      overflow: clip;
+      min-height: calc(var(--frame) + var(--travel));
+      view-timeline: --crossing block;
+      view-timeline-inset: var(--top) 0px;
+      @media (max-width: 650px) { --bar-height: calc(3.35rem + 1px); }
+      @media (max-aspect-ratio: 7/5) and (min-aspect-ratio: 4/5) {
+        & picture img { object-position: 56% center; }
+        --focus: 74% 84%;
+        --pan: -22% -13%;
+      }
+      @media (max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+        --frame: max(130.77vw, 100dvh - var(--bar-height));
+        --travel: min(68svh, 145vw);
+        --focus: 54% 85%;
+        --close: 1.8;
+        --pan: -5% -10%;
+        & picture img { object-position: center top; }
+      }
+      & .camera, & .hero-copy { grid-area: 1 / 1; }
+      & .camera {
+        position: sticky;
+        top: var(--top);
+        height: var(--frame);
+      }
+      & #solar-print {
+        transform-origin: var(--focus);
+        animation: approach auto cubic-bezier(.32, .04, .48, 1) both;
+        animation-timeline: --crossing;
+        animation-range: exit-crossing 0px exit-crossing var(--travel);
+      }
+      & .hero-copy {
+        margin-top: clamp(2rem, calc(var(--frame) * .32 - 6rem), 17svh);
+        @media (max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+          margin-top: calc(var(--frame) * .29);
+        }
+      }
+    }
+  }
+}
+@keyframes approach {
+  from { scale: 1; translate: 0 0; }
+  to { scale: var(--close); translate: var(--pan); }
 }
 /* A troca de tema anima mesmo com o pedido de menos movimento do aparelho, por decisão do autor
    (4 de dezembro de 2026). A composição estática do ateliê continua aplicando a luz de imediato. */
@@ -838,6 +921,8 @@ body.immersive .reading-return img { display: none; }
   @media (max-width: 410px) { .bar { width: 94%; } .wordmark i { display: none; } nav { font-size: .8rem; } }
   @media (max-width: 360px) { .bar { width: 94%; gap: .2rem; } nav { gap: .3rem; } .wordmark i { display: none; } }
   nav { font-size: clamp(.75rem, 3.35vw, .87rem); }
+}
+@media (max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
   .landscape { min-height: 130.77vw; }
   .landscape picture img { object-position: center top; }
   .night-layer { --moon-crop: -40%; }
@@ -849,6 +934,8 @@ body.immersive .reading-return img { display: none; }
   }
   .hero-copy h1 { font-size: clamp(3.5rem, 16.9vw, 6.4rem); }
   .hero-copy p { max-width: 22ch; font-size: clamp(1.03rem, 4.5vw, 1.4rem); margin: .36em 0 .3em; }
+}
+@media (max-width: 650px) {
   .explore { font-size: .86rem; }
   .network-sheet { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .network-margin { grid-area: 1 / 1; padding: 1.9rem var(--gutter) 1.35rem; }
