@@ -1,5 +1,5 @@
-import { constellation } from "./constellation.js";
-import { landscapes } from "./landscapes.js";
+import { constellation } from "./constellation.js?v=leitura2";
+import { landscapes } from "./landscapes.js?v=leitura2";
 import { el, button, block, titleOf } from "./dom.js";
 const $ = (s) => document.querySelector(s),
   origin = document.documentElement.dataset.api || location.origin;
@@ -73,8 +73,9 @@ $("#appearance").onclick = () => {
 function library() {
   const group = $("#filters");
   group.replaceChildren();
-  group.hidden = !posts.length;
-  for (const kind of ["Todos", ...new Set(posts.map((d) => d.kind))]) {
+  const kinds = new Set(posts.map((d) => d.kind));
+  group.hidden = kinds.size < 2;
+  for (const kind of group.hidden ? [] : ["Todos", ...kinds]) {
     const b = button(kind, () => {
       filter = kind;
       library();
@@ -334,7 +335,6 @@ function route() {
   };
   reader.append(history);
   const signature = $("#reader-signature").content.cloneNode(true);
-  signature.querySelector("[data-graph-label]").textContent = $("nav [data-graph-label]").textContent;
   reader.append(signature);
   if (d.comments) {
     const area = el("section");
@@ -402,10 +402,21 @@ try {
     $("#main").prepend(...sections);
   for (const t of new Set(posts.map((d) => d.topic).filter(Boolean)))
     $("#topic").append(el("option", t));
-  $("#topic").closest("label").hidden = $("#topic").options.length <= 1;
+  const topics = new Set(posts.map((post) => post.topic || ""));
+  $("#topic").closest("label").hidden = topics.size < 2;
+  if (posts.length) {
+    const latest = posts.reduce((a, b) => (b.date || "") > (a.date || "") ? b : a);
+    $(".explore").href = "#texto/" + latest.id;
+    $(".explore").hidden = false;
+    $(".search").hidden = false;
+    $(".archive-jump").hidden = false;
+    $(".map-intro").hidden = false;
+    if (!posts.some((post) => post.links.length))
+      $(".map-intro").textContent = "Cada estrela abre um escrito.";
+  }
   $(".map-link").hidden = !posts.length;
   $("#topic").value = new URL(location.href).searchParams.get("assunto") || "";
-  if ($("#topic").selectedIndex < 0) $("#topic").value = "";
+  if (topics.size < 2 || $("#topic").selectedIndex < 0) $("#topic").value = "";
   const forms = $("#forms");
   $("#correspondencia").hidden = !data.contact && !data.newsletter;
   if (data.newsletter)
