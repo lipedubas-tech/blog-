@@ -52,6 +52,7 @@ export function constellation(items, area, link, unavailable = false) {
     }
   }
 
+  if (!edges.length) legend.remove();
   const list = el("ul"), anchors = [];
   for (const [id, point] of points) {
     const { post, x, y } = point, name = titleOf(post);
@@ -94,6 +95,6 @@ export function constellation(items, area, link, unavailable = false) {
   });
 
   const relations = el("details", null, { class: "relation-list", open: "" });
-  relations.append(el("summary", "Relações em lista"), list);
+  relations.append(el("summary", edges.length ? "Relações em lista" : "Títulos completos"), list);
   area.append(relations);
 }

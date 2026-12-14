@@ -15,7 +15,7 @@ test("percurso da rede, backlinks, fragmento sem título, isolamento do componen
         d = blank();
       d.blocks[0].text = text;
       d.links = links;
-      d.topic = "Filosofia";
+      d.topic = extra ? "Filosofia" : "Leitura";
       if (extra)
         d.blocks.push({
           ...blank().blocks[0],

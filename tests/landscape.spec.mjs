@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fixture } from "./support.mjs";
 
-test("edição solar, lupa por teclado e toque, retorno de foco e movimento reduzido", async ({ page }, testInfo) => {
+test("paisagens sem ampliação, atalhos ou filtros vazios", async ({ page }, testInfo) => {
   const f = await fixture();
   try {
     const requests = [];
@@ -46,8 +46,8 @@ test("edição solar, lupa por teclado e toque, retorno de foco e movimento redu
     } else {
       expect(ochre.width).toBeGreaterThan(width * .37);
     }
-    await page.locator(".archive-jump").press("Enter");
-    await expect(page.getByRole("searchbox")).toBeFocused();
+    for (const selector of [".archive-jump", ".search", ".explore", "#filters", ".map-link"])
+      await expect(page.locator(selector)).toBeHidden();
     await page.evaluate(() => scrollTo(0, 0));
     if (process.env.VISUAL_OUTPUT) {
       mkdirSync(process.env.VISUAL_OUTPUT, { recursive: true });
@@ -59,24 +59,13 @@ test("edição solar, lupa por teclado e toque, retorno de foco e movimento redu
     await page.locator(".landscape").hover();
     await expect(page.locator("#solar-print")).toHaveCSS("transform", "none");
 
-    const lens = page.getByRole("button", { name: "Ampliar o sol" });
-    await lens.focus();
-    await page.keyboard.press("Enter");
-    const viewer = page.getByRole("dialog", { name: "O sol e o viajante" });
-    await expect(viewer).toBeVisible();
-    await expect(viewer.locator('button[data-detail="sol"]')).toHaveAttribute("aria-pressed", "true");
-    const traveler = viewer.getByRole("button", { name: "Viajante" });
-    if (testInfo.project.use.hasTouch) await traveler.tap();
-    else await traveler.click();
-    await expect(viewer.locator("output")).toHaveText("320%");
-    await expect.poll(() => viewer.locator(".viewport").evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
-    const slider = viewer.getByRole("slider");
-    await slider.focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(viewer.locator("output")).toHaveText("330%");
-    await page.keyboard.press("Escape");
-    await expect(viewer).toBeHidden();
-    await expect(lens).toBeFocused();
+    await expect(page.locator("#inicio button, .tiger-print button, #atlas-viewer, [data-detail]")).toHaveCount(0);
+    const scene = page.locator(".landscape");
+    const position = { x: Math.floor(width * .77), y: 48 };
+    if (testInfo.project.use.hasTouch) await scene.tap({ position });
+    else await scene.click({ position });
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(f.base + "/");
     await expect(page.locator("#main")).not.toContainText("Relevo");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally {
@@ -84,7 +73,7 @@ test("edição solar, lupa por teclado e toque, retorno de foco e movimento redu
   }
 });
 
-test("a noite troca o sol pela lua e a lupa preserva os detalhes dos três tigres", async ({ page }, testInfo) => {
+test("a noite troca o sol pela lua e os tigres continuam sem ações", async ({ page }, testInfo) => {
   const f = await fixture();
   try {
     await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
@@ -92,42 +81,23 @@ test("a noite troca o sol pela lua e a lupa preserva os detalhes dos três tigre
     const toggle = page.getByRole("button", { name: "Tema escuro" });
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#plate-image")).toHaveAttribute("alt", /lua/i);
-    await expect(page.locator("#plate-title")).toHaveText("A lua e o viajante");
-    const lens = page.getByRole("button", { name: "Ampliar a lua" });
-    await lens.press("Enter");
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toHaveAccessibleName("A lua e o viajante");
-    await expect(dialog.locator("img")).toHaveAttribute("src", /lua-mineral\.webp$/);
-    await expect(dialog.locator("output")).toHaveText("100%");
-    await dialog.getByRole("button", { name: "Viajante" }).click();
-    await expect(dialog.locator(".viewer-plate")).toHaveClass(/lunar-print/);
-    await expect(dialog.locator("output")).toHaveText("320%");
-    await page.keyboard.press("Escape");
-    await expect(lens).toBeFocused();
-
+    await expect(page.locator(".moon-disc")).toHaveClass(/developed/);
+    await expect(page.locator("#inicio button")).toHaveCount(0);
     const tigers = page.locator(".network-tigers");
     const bounds = await tigers.boundingBox();
     const width = page.viewportSize().width;
     expect(bounds.width).toBeGreaterThan(width * (width <= 650 ? .8 : .34));
     expect(bounds.width / bounds.height).toBeCloseTo(736 / 947, 2);
-    const tigerLens = page.getByRole("button", { name: "Ampliar os tigres" });
-    if (testInfo.project.use.hasTouch) await tigerLens.tap();
-    else await tigerLens.press("Enter");
-    await expect(dialog).toHaveAccessibleName("Os três tigres");
-    await expect(dialog.locator("img")).toHaveAttribute("src", /tigres-de-tinta-736\.webp$/);
-    await expect.poll(() => dialog.locator("img").evaluate((img) => img.complete && img.clientWidth > 0 && img.naturalWidth)).toBe(736);
-    await expect(dialog.getByRole("button", { name: "Lua" })).toBeHidden();
-    const slider = dialog.getByRole("slider");
-    await slider.press("ArrowRight");
-    await expect(dialog.locator("output")).toHaveText("190%");
-    await page.keyboard.press("Escape");
-    await expect(tigerLens).toBeFocused();
+    if (testInfo.project.use.hasTouch) await tigers.tap();
+    else await tigers.click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(f.base + "/");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator(".night-layer")).toHaveCSS("opacity", "0");
     await page.reload();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect(page.getByRole("button", { name: "Ampliar o sol" })).toBeVisible();
+    await expect(page.locator("#plate-image")).toHaveAttribute("alt", /ouro/);
   } finally {
     await f.close();
   }
@@ -136,9 +106,18 @@ test("a noite troca o sol pela lua e a lupa preserva os detalhes dos três tigre
 test("o crepúsculo avança e recua, inclusive com uma segunda troca durante a primeira", async ({ page }, testInfo) => {
   const f = await fixture();
   try {
+    const archive = await (await f.request("/api/public/archive")).json();
+    const posts = ["2026-01-01", "2026-01-02"].map((date, i) => ({
+      id: "f" + i, title: "Lua " + i, date, kind: "Fragmento", topic: "Céu", links: [], blocks: [], theme: "herdar",
+    }));
+    await page.route("**/api/public/archive", (route) => route.fulfill({ json: { ...archive, posts } }));
     await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
     await page.goto(f.base);
     await expect(page.locator("body")).toHaveAttribute("data-motion", "suave");
+    await expect(page.locator(".explore")).toHaveAttribute("href", "#texto/f1");
+    await expect(page.locator("#filters")).toBeHidden();
+    await expect(page.locator("#topic")).toBeHidden();
+    await expect(page.locator(".chart-key")).toHaveCount(0);
     const night = page.locator(".night-layer");
     const toggle = page.getByRole("button", { name: "Tema escuro" });
     await expect(night).toHaveCSS("opacity", "0");
@@ -264,19 +243,17 @@ test("capa do autor, ordem publicada, tema e preferência estática", async ({ p
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(f.base);
     await expect(page.locator("#main > section").first()).toHaveId("arquivo");
-    await expect(page.locator(".explore")).toHaveAccessibleName("Explorar a Rede de leituras");
+    await expect(page.locator("nav [data-graph-label]")).toHaveText("Rede de leituras");
     await expect(page.locator("#plate-image")).toHaveAttribute("src", f.base + "/api/public/media/" + id);
     await page.locator(".landscape").hover();
     await expect(page.locator("#solar-print")).toHaveCSS("transform", "none");
-    await page.getByRole("button", { name: "Capa", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "Capa do autor" }).locator("img")).toHaveAttribute("src", f.base + "/api/public/media/" + id);
-    await page.getByRole("button", { name: "Fechar" }).click();
+    await expect(page.locator("#inicio button, #atlas-viewer")).toHaveCount(0);
     await page.getByRole("button", { name: "Tema escuro" }).click();
     expect(await page.locator(".night-layer").evaluate((layer) => layer.getAnimations().length)).toBe(0);
     await page.reload();
     await expect(page.getByRole("button", { name: "Tema escuro" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#solar-print")).not.toHaveClass(/lunar-print/);
-    await expect(page.locator("#plate-title")).toHaveText("Capa do autor");
+    await expect(page.locator("#plate-image")).toHaveAttribute("alt", /autor/);
     await expect(page.locator("#plate-image")).toHaveAttribute("src", f.base + "/api/public/media/" + id);
   } finally {
     await f.close();
