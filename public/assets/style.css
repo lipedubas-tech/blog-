@@ -283,7 +283,7 @@ dialog {
   display: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  body:not(.theme-blend) *,
+  body:not(.theme-blend) *:not(:where(#inicio[data-journey] #solar-print)),
   body:not(.theme-blend) *:before,
   body:not(.theme-blend) *:after {
     scroll-behavior: auto !important;
@@ -487,50 +487,48 @@ nav a:hover { text-decoration: underline; }
 }
 /* Só a gravura fica presa ao quadro. O título e o link rolam com a página. */
 @supports (animation-timeline: view()) and (animation-range: exit-crossing 0px exit-crossing 1px) {
-  @media (prefers-reduced-motion: no-preference) {
-    body[data-motion="suave"] #inicio:first-child .landscape:not(.author-cover) {
-      --bar-height: calc(3.8rem + 1px);
-      --frame: max(27rem, 43.46vw, 100dvh - var(--bar-height));
-      --top: min(var(--bar-height), 100dvh - var(--frame));
-      --travel: min(72svh, 65vw);
-      --focus: 66% 84%;
-      --close: 2.2;
-      --pan: -15% -13%;
-      overflow: clip;
-      min-height: calc(var(--frame) + var(--travel));
-      view-timeline: --crossing block;
-      view-timeline-inset: var(--top) 0px;
-      @media (max-width: 650px) { --bar-height: calc(3.35rem + 1px); }
-      @media (max-aspect-ratio: 7/5) and (min-aspect-ratio: 4/5) {
-        & picture img { object-position: 56% center; }
-        --focus: 74% 84%;
-        --pan: -22% -13%;
-      }
+  body[data-motion="suave"] #inicio[data-journey]:first-child .landscape:not(.author-cover) {
+    --bar-height: calc(3.8rem + 1px);
+    --frame: max(27rem, 43.46vw, 100dvh - var(--bar-height));
+    --top: min(var(--bar-height), 100dvh - var(--frame));
+    --travel: min(72svh, 65vw);
+    --focus: 66% 84%;
+    --close: 2.2;
+    --pan: -15% -13%;
+    overflow: clip;
+    min-height: calc(var(--frame) + var(--travel));
+    view-timeline: --crossing block;
+    view-timeline-inset: var(--top) 0px;
+    @media (max-width: 650px) { --bar-height: calc(3.35rem + 1px); }
+    @media (max-aspect-ratio: 7/5) and (min-aspect-ratio: 4/5) {
+      & picture img { object-position: 56% center; }
+      --focus: 74% 84%;
+      --pan: -22% -13%;
+    }
+    @media (max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+      --frame: max(130.77vw, 100dvh - var(--bar-height));
+      --travel: min(68svh, 145vw);
+      --focus: 54% 85%;
+      --close: 1.8;
+      --pan: -5% -10%;
+      & picture img { object-position: center top; }
+    }
+    & .camera, & .hero-copy { grid-area: 1 / 1; }
+    & .camera {
+      position: sticky;
+      top: var(--top);
+      height: var(--frame);
+    }
+    & #solar-print {
+      transform-origin: var(--focus);
+      animation: approach auto cubic-bezier(.32, .04, .48, 1) both;
+      animation-timeline: --crossing;
+      animation-range: exit-crossing 0px exit-crossing var(--travel);
+    }
+    & .hero-copy {
+      margin-top: clamp(2rem, calc(var(--frame) * .32 - 6rem), 17svh);
       @media (max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
-        --frame: max(130.77vw, 100dvh - var(--bar-height));
-        --travel: min(68svh, 145vw);
-        --focus: 54% 85%;
-        --close: 1.8;
-        --pan: -5% -10%;
-        & picture img { object-position: center top; }
-      }
-      & .camera, & .hero-copy { grid-area: 1 / 1; }
-      & .camera {
-        position: sticky;
-        top: var(--top);
-        height: var(--frame);
-      }
-      & #solar-print {
-        transform-origin: var(--focus);
-        animation: approach auto cubic-bezier(.32, .04, .48, 1) both;
-        animation-timeline: --crossing;
-        animation-range: exit-crossing 0px exit-crossing var(--travel);
-      }
-      & .hero-copy {
-        margin-top: clamp(2rem, calc(var(--frame) * .32 - 6rem), 17svh);
-        @media (max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
-          margin-top: calc(var(--frame) * .29);
-        }
+        margin-top: calc(var(--frame) * .29);
       }
     }
   }
