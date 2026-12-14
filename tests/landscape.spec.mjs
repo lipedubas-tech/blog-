@@ -16,7 +16,8 @@ test("paisagens sem ampliação, atalhos ou filtros vazios", async ({ page }, te
       await img.decode();
       return img.currentSrc;
     });
-    expect(source).toMatch(page.viewportSize().width <= 650
+    const { width: w, height: h } = page.viewportSize();
+    expect(source).toMatch((w <= 650 && w <= h) || w / h <= .8
       ? /travessia-(pequena|celular)\.webp$/ : /travessia(-media)?\.webp$/);
     expect(requests).not.toContain("/assets/art/gravura-solar.webp");
     expect(requests).not.toContain("/assets/art/lua-mineral.webp");
@@ -68,6 +69,39 @@ test("paisagens sem ampliação, atalhos ou filtros vazios", async ({ page }, te
     await expect(page).toHaveURL(f.base + "/");
     await expect(page.locator("#main")).not.toContainText("Relevo");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally {
+    await f.close();
+  }
+});
+
+test("a rolagem aproxima o viajante, volta ao plano aberto e libera a rede", async ({ page }) => {
+  const f = await fixture();
+  try {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(f.base);
+    await expect(page.locator("#network .chart-empty")).toBeVisible();
+    const camera = page.locator(".camera");
+    const print = page.locator("#solar-print");
+    const scale = () => print.evaluate((el) => Number(getComputedStyle(el).scale));
+    const frame = await camera.boundingBox();
+    const distance = (await page.locator(".landscape").boundingBox()).height - frame.height;
+    expect(distance).toBeGreaterThan(0);
+    await expect.poll(scale).toBe(1);
+    await page.evaluate((y) => scrollTo(0, y), distance / 2);
+    await expect.poll(scale).toBeGreaterThan(1.2);
+    expect(await scale()).toBeLessThan(1.8);
+    expect((await camera.boundingBox()).y).toBeCloseTo(frame.y, 0);
+    await page.evaluate((y) => scrollTo(0, y), distance);
+    await expect.poll(scale).toBeGreaterThan(1.75);
+    await page.locator("nav [data-graph-label]").click();
+    await expect(page.locator("#network-heading")).toBeInViewport();
+    await page.locator(".wordmark").click();
+    await expect.poll(scale).toBe(1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(print).toHaveCSS("scale", "none");
+    await expect(camera).toHaveCSS("position", "absolute");
+    expect((await page.locator(".landscape").boundingBox()).height)
+      .toBeCloseTo((await camera.boundingBox()).height, 0);
   } finally {
     await f.close();
   }
