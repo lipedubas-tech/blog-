@@ -35,6 +35,14 @@ const prefs = (key, value) => {
   } catch {}
 };
 const scenes = landscapes();
+// O link da prévia vale só nesta página. Não muda as preferências do leitor.
+const preview = new URLSearchParams(location.search).get("abertura") === "1";
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+function frameOpening() {
+  $("#inicio").toggleAttribute("data-journey", preview || motion.matches);
+}
+frameOpening();
+motion.addEventListener("change", frameOpening);
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 let darkTheme, blendEnd;
 // A passagem dura até 3,4 s. Depois dela, a classe sai para que a regra de menos movimento

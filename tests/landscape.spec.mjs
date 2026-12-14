@@ -102,6 +102,12 @@ test("a rolagem aproxima o viajante, volta ao plano aberto e libera a rede", asy
     await expect(camera).toHaveCSS("position", "absolute");
     expect((await page.locator(".landscape").boundingBox()).height)
       .toBeCloseTo((await camera.boundingBox()).height, 0);
+    await page.goto(f.base + "/?abertura=1");
+    await expect(camera).toHaveCSS("position", "sticky");
+    await page.evaluate((y) => scrollTo(0, y), distance);
+    await expect.poll(scale).toBeGreaterThan(1.75);
+    await page.goto(f.base);
+    await expect(camera).toHaveCSS("position", "absolute");
   } finally {
     await f.close();
   }
