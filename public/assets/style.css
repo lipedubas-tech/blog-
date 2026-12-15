@@ -369,6 +369,36 @@ body[data-theme="vinho"]:not(.dark) {
   transform: scaleX(var(--elapsed, 0));
   transform-origin: left;
 }
+/* Nas telas largas, o filme cobre a janela com o corte da gravura. No último segundo, que é a
+   própria capa, o fundo se abre e o filme pousa no quadro da gravura. */
+#opening.film {
+  --pouso: cubic-bezier(.65, 0, .35, 1);
+  transition: background-color .9s ease;
+}
+#opening.film canvas { display: none; }
+#opening video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+#opening.rodando video { opacity: 1; }
+#opening.pousando { background-color: transparent; }
+#opening.pousando video {
+  transition: left .9s var(--pouso), top .9s var(--pouso), width .9s var(--pouso),
+    height .9s var(--pouso), opacity 1.2s ease;
+}
+#opening.pousando button, #opening.pousando::after { opacity: 0; transition: opacity .4s ease; }
+#opening.noite video { opacity: 0; }
+#opening.saindo { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+#inicio.vinheta .hero-copy { opacity: 0; }
+#inicio.retorno .hero-copy { animation: surgir 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(.6rem); }
+}
 
 /* The web print keeps the rider inside the landscape at each aspect ratio. */
 :root {

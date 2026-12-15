@@ -20,7 +20,8 @@ test("paisagens sem ampliação, atalhos ou filtros vazios", async ({ page }, te
     expect(source).toMatch((w <= 650 && w <= h) || w / h <= .8
       ? /travessia-(pequena|celular)\.webp$/ : /travessia(-media)?\.webp$/);
     expect(requests).not.toContain("/assets/art/gravura-solar.webp");
-    expect(requests).not.toContain("/assets/art/retorno.webp");
+    for (const file of ["retorno.webp", "retorno.mp4", "retorno.webm", "retorno-olho.webp"])
+      expect(requests).not.toContain("/assets/art/" + file);
     expect(requests).not.toContain("/assets/art/lua-mineral.webp");
     expect(requests).not.toContain("/assets/relevo.webp");
     for (const [selector, source] of [
@@ -82,6 +83,8 @@ test("a vinheta toca uma vez, aceita pular e só repete a pedido", async ({ page
     await page.goto(f.base);
     const film = page.locator("#opening");
     await expect(film).toBeVisible();
+    // Nas telas largas, o filme; nas composições verticais, a versão em canvas.
+    await expect(film.locator("video")).toHaveCount(testInfo.project.name === "desktop" ? 1 : 0);
     await expect.poll(() => film.evaluate(el => Number(el.style.getPropertyValue("--elapsed")))).toBeGreaterThan(.01);
     await page.getByRole("button", { name: "Pular abertura" }).click();
     await expect(film).toBeHidden();
@@ -92,10 +95,45 @@ test("a vinheta toca uma vez, aceita pular e só repete a pedido", async ({ page
     await page.goto(f.base + "/?abertura=1");
     await expect(film).toBeVisible();
     if (testInfo.project.name !== "desktop") await page.keyboard.press("Escape");
-    await expect(film).toBeHidden({ timeout: 12000 });
+    await expect(film).toBeHidden({ timeout: 16000 });
     await expect(page.locator("#inicio h1")).toBeInViewport();
     await page.goto(f.base + "/?abertura=1#arquivo");
     await expect(film).toBeHidden();
+  } finally {
+    await f.close();
+  }
+});
+
+test("o filme pousa no quadro da gravura e o título surge depois", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "O filme é das telas largas.");
+  const f = await fixture();
+  try {
+    // Com menos movimento, o pouso não tem transição: o quadro do filme coincide de imediato.
+    await page.goto(f.base + "/?abertura=1");
+    const film = page.locator("#opening video");
+    await expect(film).toHaveCount(1);
+    await expect.poll(() => film.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
+    const gap = page.evaluate(() => new Promise((resolve) => {
+      const box = document.querySelector("#opening");
+      new MutationObserver((_, watch) => {
+        if (!box.classList.contains("pousando")) return;
+        watch.disconnect();
+        requestAnimationFrame(() => {
+          const video = box.querySelector("video"), plate = document.querySelector("#plate-image");
+          const a = video.getBoundingClientRect(), b = plate.getBoundingClientRect();
+          resolve({
+            edges: Math.max(...["left", "top", "width", "height"].map((k) => Math.abs(a[k] - b[k]))),
+            same: getComputedStyle(video).objectPosition === getComputedStyle(plate).objectPosition,
+          });
+        });
+      }).observe(box, { attributes: true, attributeFilter: ["class"] });
+    }));
+    await film.evaluate((v) => { v.currentTime = v.duration - 1.2; });
+    expect(await gap).toEqual({ edges: expect.any(Number), same: true });
+    expect((await gap).edges).toBeLessThan(1);
+    await expect(page.locator("#opening")).toBeHidden({ timeout: 5000 });
+    await expect(page.locator("#inicio h1")).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
   } finally {
     await f.close();
   }

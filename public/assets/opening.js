@@ -1,10 +1,16 @@
-// O Retorno — duas gravuras de 1254 × 627 e um último plano ao vivo.
+// O Retorno. Nas telas largas, um filme de 10,7 s que pousa no quadro da gravura da capa;
+// nas composições verticais, a versão em canvas: duas gravuras de 1254 × 627 e um último plano ao vivo.
 const opening = document.querySelector("#opening");
 const canvas = opening.querySelector("canvas");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+// A mesma condição que troca a gravura da capa pela composição vertical em index.astro.
+const vertical = matchMedia("(max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5)");
 const replay = new URLSearchParams(location.search).get("abertura") === "1";
 const seenKey = "fel.abertura.retorno";
 const length = 7.8;
+// 256 quadros a 24 por segundo. O último segundo é a própria gravura, parada.
+const filmLength = 256 / 24;
+const cover = () => document.querySelector("#inicio:first-child .landscape:not(.author-cover)");
 
 function eligible() {
   if (window !== window.top || (location.hash && location.hash !== "#inicio") ||
@@ -14,21 +20,24 @@ function eligible() {
   try { return !sessionStorage.getItem(seenKey); } catch { return false; }
 }
 
-function play() {
-  const ctx = canvas.getContext("2d", { alpha: false });
-  if (!ctx) return;
+// Saídas comuns às duas versões. `stop(true)` só chega quando o filme termina sozinho.
+function session(stop) {
   const events = new AbortController();
   const { signal } = events;
-  let frame, limit, start, previous = -100;
-  const finish = () => {
+  let limit, ended = false;
+  const finish = (natural = false) => {
+    if (ended) return;
+    ended = true;
     events.abort();
-    cancelAnimationFrame(frame);
     clearTimeout(limit);
-    opening.hidden = true;
-    canvas.width = canvas.height = 0;
+    stop(natural === true);
   };
-  const on = (target, name, handler = finish) =>
+  const on = (target, name, handler = () => finish()) =>
     target.addEventListener(name, handler, { signal, passive: true });
+  const deadline = (ms) => {
+    clearTimeout(limit);
+    limit = setTimeout(finish, ms);
+  };
   on(opening, "click");
   on(window, "wheel");
   on(window, "touchmove");
@@ -42,14 +51,24 @@ function play() {
   if (!replay) on(motion, "change");
   try { sessionStorage.setItem(seenKey, "1"); } catch { /* sessão privada */ }
   opening.hidden = false;
-  limit = setTimeout(finish, 2400);
+  deadline(2400);
+  return { finish, on, signal, deadline };
+}
 
+function playCanvas() {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return;
+  let frame, start, previous = -100;
+  const s = session(() => {
+    cancelAnimationFrame(frame);
+    opening.hidden = true;
+    canvas.width = canvas.height = 0;
+  });
   const image = new Image();
   image.src = new URL("art/retorno.webp", import.meta.url).href;
   image.decode().then(() => {
-    if (signal.aborted) return;
-    clearTimeout(limit);
-    limit = setTimeout(finish, (length + 1) * 1000);
+    if (s.signal.aborted) return;
+    s.deadline((length + 1) * 1000);
     const lake = prepareLake(image);
     const size = () => {
       const w = opening.clientWidth, h = opening.clientHeight;
@@ -58,13 +77,12 @@ function play() {
       canvas.height = Math.round(h * ratio);
     };
     size();
-    on(window, "resize", size);
+    s.on(window, "resize", size);
     function render(now) {
-      if (signal.aborted) return;
+      if (s.signal.aborted) return;
       start ??= now;
       const t = (now - start) / 1000;
-      if (t >= length || document.body.dataset.motion !== "suave" ||
-          !document.querySelector("#inicio:first-child .landscape:not(.author-cover)")) return finish();
+      if (t >= length || document.body.dataset.motion !== "suave" || !cover()) return s.finish();
       frame = requestAnimationFrame(render);
       if (now - previous < 1000 / 32) return;
       previous = now;
@@ -73,7 +91,96 @@ function play() {
       opening.style.opacity = 1 - ease(6.25, length, t);
     }
     frame = requestAnimationFrame(render);
-  }).catch(finish);
+  }).catch(() => s.finish());
+}
+
+// O filme cobre a janela com o mesmo corte da gravura (object-fit e object-position).
+// No último segundo, que é a própria capa, ele encolhe até o quadro da gravura e some sobre ela.
+function playFilm(plate) {
+  const film = document.createElement("video");
+  // O título espera o fim do filme, inclusive na passagem para a noite no tema escuro.
+  const start = document.querySelector("#inicio");
+  let frame, landing = false;
+  const s = session((natural) => {
+    cancelAnimationFrame(frame);
+    const close = () => {
+      film.pause();
+      film.replaceChildren();
+      film.removeAttribute("src");
+      film.load();
+      film.remove();
+      opening.classList.remove("film", "rodando", "pousando", "noite", "saindo");
+      opening.style.removeProperty("--elapsed");
+      opening.hidden = true;
+    };
+    start.classList.remove("vinheta");
+    if (!natural) {
+      opening.classList.add("saindo");
+      return setTimeout(close, 320);
+    }
+    close();
+    // O nome surge depois do pouso, como o último gesto da abertura.
+    start.classList.add("retorno");
+    setTimeout(() => start.classList.remove("retorno"), 1400);
+  });
+  start.classList.add("vinheta");
+  const fit = () => { film.style.objectPosition = getComputedStyle(plate).objectPosition; };
+  const place = (r) => Object.assign(film.style, {
+    inset: "auto", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px",
+  });
+  const duration = () => (Number.isFinite(film.duration) ? film.duration : filmLength);
+  function land() {
+    landing = true;
+    fit();
+    place(film.getBoundingClientRect());
+    void film.offsetWidth;
+    opening.classList.add("pousando");
+    place(plate.getBoundingClientRect());
+    s.deadline(4000);
+    setTimeout(() => {
+      if (s.signal.aborted) return;
+      // No tema escuro, o dia da gravura se desfaz na noite da capa antes do título.
+      if (!document.body.classList.contains("dark")) return s.finish(true);
+      opening.classList.add("noite");
+      setTimeout(() => s.finish(true), 1250);
+    }, 950);
+  }
+  function tick() {
+    if (s.signal.aborted) return;
+    if (document.body.dataset.motion !== "suave" || !cover()) return s.finish();
+    opening.style.setProperty("--elapsed", Math.min(1, film.currentTime / duration()));
+    if (!landing && film.currentTime >= duration() - .95) land();
+    frame = requestAnimationFrame(tick);
+  }
+
+  film.muted = film.defaultMuted = film.playsInline = film.disablePictureInPicture = true;
+  film.preload = "auto";
+  film.setAttribute("aria-hidden", "true");
+  film.poster = new URL("art/retorno-olho.webp", import.meta.url).href;
+  // H.264 para todos; VP9 para os navegadores Chromium sem H.264.
+  for (const [file, type] of [["retorno.mp4", 'video/mp4; codecs="avc1.640020"'],
+    ["retorno.webm", 'video/webm; codecs="vp9"']]) {
+    const source = document.createElement("source");
+    source.src = new URL("art/" + file, import.meta.url).href;
+    source.type = type;
+    film.append(source);
+  }
+  fit();
+  opening.classList.add("film");
+  opening.prepend(film);
+  s.on(film.lastElementChild, "error");
+  let started = false;
+  s.on(film, "playing", () => {
+    started = true;
+    s.deadline((duration() - film.currentTime + 3) * 1000);
+  });
+  // Uma parada no meio do filme libera a leitura; antes do primeiro quadro, vale o prazo de 2,4 s.
+  s.on(film, "waiting", () => { if (started && !landing) s.deadline(1800); });
+  s.on(vertical, "change");
+  s.on(window, "resize", () => { if (landing) s.finish(); });
+  requestAnimationFrame(() => opening.classList.add("rodando"));
+  film.play().catch(() => s.finish());
+  frame = requestAnimationFrame(tick);
 }
 
 function ease(a, b, x) {
@@ -212,4 +319,8 @@ function draw(c, horse, lake, t, w, h) {
   if (light > 0) glow(c, sx, sy, unit * light * 2.5, dark ? "#deeaffdb" : "#ffeabcfa");
   c.restore();
 }
-if (eligible()) play();
+if (eligible()) {
+  const plate = document.querySelector("#plate-image");
+  if (vertical.matches || !plate) playCanvas();
+  else playFilm(plate);
+}
