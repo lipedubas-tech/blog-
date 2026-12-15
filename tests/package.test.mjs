@@ -14,7 +14,7 @@ test("o pacote de leitura contém exclusivamente recursos públicos identificado
     "art/tigres-em-ocre-500.webp", "art/travessia-celular.webp", "art/travessia-media.webp",
     "art/travessia-pequena.webp", "art/travessia.webp", "components.js",
     "constellation.js", "dom.js", "experiment.js", "horizonte.webp",
-    "inline.js", "landscapes.js", "reader.js", "style.css", "opening.js", "art/retorno.webp",
+    "inline.js", "landscapes.js", "reader.js", "style.css", "opening.js",
     "art/retorno.mp4", "art/retorno.webm", "art/retorno-olho.webp",
   ].sort());
   const page = readFileSync("src/pages/index.astro", "utf8");

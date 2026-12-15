@@ -345,7 +345,6 @@ body[data-theme="vinho"]:not(.dark) {
   background: #06163a;
   color: #fff6df;
 }
-#opening canvas { display: block; width: 100%; height: 100%; }
 #opening button {
   position: absolute;
   right: max(1rem, env(safe-area-inset-right));
@@ -370,12 +369,12 @@ body[data-theme="vinho"]:not(.dark) {
   transform-origin: left;
 }
 /* Nas telas largas, o filme cobre a janela com o corte da gravura. No último segundo, que é a
-   própria capa, o fundo se abre e o filme pousa no quadro da gravura. */
+   própria capa, o fundo se abre e o filme pousa no quadro da gravura. Nas composições
+   verticais, o filme aparece inteiro, numa faixa centrada, e se dissolve sobre a capa. */
 #opening.film {
   --pouso: cubic-bezier(.65, 0, .35, 1);
   transition: background-color .9s ease;
 }
-#opening.film canvas { display: none; }
 #opening video {
   position: absolute;
   inset: 0;
@@ -385,6 +384,7 @@ body[data-theme="vinho"]:not(.dark) {
   opacity: 0;
   transition: opacity .6s ease;
 }
+#opening.vertical video { object-fit: contain; }
 #opening.rodando video { opacity: 1; }
 #opening.pousando { background-color: transparent; }
 #opening.pousando video {
@@ -392,7 +392,7 @@ body[data-theme="vinho"]:not(.dark) {
     height .9s var(--pouso), opacity 1.2s ease;
 }
 #opening.pousando button, #opening.pousando::after { opacity: 0; transition: opacity .4s ease; }
-#opening.noite video { opacity: 0; }
+#opening.noite video, #opening.dissolvendo video { opacity: 0; }
 #opening.saindo { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 #inicio.vinheta .hero-copy { opacity: 0; }
 #inicio.retorno .hero-copy { animation: surgir 1.1s cubic-bezier(.2, .7, .2, 1) both; }
