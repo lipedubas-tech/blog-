@@ -20,7 +20,7 @@ test("paisagens sem ampliação, atalhos ou filtros vazios", async ({ page }, te
     expect(source).toMatch((w <= 650 && w <= h) || w / h <= .8
       ? /travessia-(pequena|celular)\.webp$/ : /travessia(-media)?\.webp$/);
     expect(requests).not.toContain("/assets/art/gravura-solar.webp");
-    for (const file of ["retorno.webp", "retorno.mp4", "retorno.webm", "retorno-olho.webp"])
+    for (const file of ["retorno.mp4", "retorno.webm", "retorno-olho.webp"])
       expect(requests).not.toContain("/assets/art/" + file);
     expect(requests).not.toContain("/assets/art/lua-mineral.webp");
     expect(requests).not.toContain("/assets/relevo.webp");
@@ -83,8 +83,10 @@ test("a vinheta toca uma vez, aceita pular e só repete a pedido", async ({ page
     await page.goto(f.base);
     const film = page.locator("#opening");
     await expect(film).toBeVisible();
-    // Nas telas largas, o filme; nas composições verticais, a versão em canvas.
-    await expect(film.locator("video")).toHaveCount(testInfo.project.name === "desktop" ? 1 : 0);
+    // O filme toca em todas as larguras; nas composições verticais, inteiro, numa faixa.
+    await expect(film.locator("video")).toHaveCount(1);
+    if (testInfo.project.name === "desktop") await expect(film).not.toHaveClass(/vertical/);
+    else await expect(film).toHaveClass(/vertical/);
     await expect.poll(() => film.evaluate(el => Number(el.style.getPropertyValue("--elapsed")))).toBeGreaterThan(.01);
     await page.getByRole("button", { name: "Pular abertura" }).click();
     await expect(film).toBeHidden();
@@ -134,6 +136,24 @@ test("o filme pousa no quadro da gravura e o título surge depois", async ({ pag
     await expect(page.locator("#opening")).toBeHidden({ timeout: 5000 });
     await expect(page.locator("#inicio h1")).toBeInViewport();
     expect(await page.evaluate(() => scrollY)).toBe(0);
+  } finally {
+    await f.close();
+  }
+});
+
+test("nas composições verticais, o filme aparece inteiro e se dissolve na capa", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "desktop", "O desktop usa a composição larga.");
+  const f = await fixture();
+  try {
+    await page.goto(f.base + "/?abertura=1");
+    const box = page.locator("#opening"), film = box.locator("video");
+    await expect(box).toHaveClass(/vertical/);
+    expect(await film.evaluate((v) => getComputedStyle(v).objectFit)).toBe("contain");
+    await expect.poll(() => film.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
+    await film.evaluate((v) => { v.currentTime = v.duration - 1.2; });
+    await expect(box).toHaveClass(/dissolvendo/);
+    await expect(box).toBeHidden({ timeout: 5000 });
+    await expect(page.locator("#inicio h1")).toBeInViewport();
   } finally {
     await f.close();
   }
