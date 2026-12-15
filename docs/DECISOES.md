@@ -2,9 +2,13 @@
 
 ## Vinheta O Retorno
 
-A estrela no olho do cavalo reaparece sobre o lago e conduz à capa real do blog. Duas gravuras originais geradas para a abertura compartilham um WebP de 551 KiB. A animação silenciosa dura 7,8 segundos e usa canvas, com limite de resolução e de quadros para reduzir o custo no celular.
+Nas telas largas, a abertura é um filme silencioso de 10,7 segundos. O brilho dourado pulsa no olho do cavalo, a câmera entra pelo reflexo até o lago à noite, e a estrela sobe e se abre no sol da própria capa. O filme cobre a janela com o mesmo corte da gravura (`object-fit: cover` e a posição lida de `#plate-image`). O último segundo é a capa parada: o fundo se abre, o filme encolhe até o quadro da gravura e some sobre ela, e o título surge depois. No tema escuro, o dia se desfaz na noite da capa antes do título.
 
-A vinheta aparece uma vez por sessão da aba. Um toque, a rolagem ou Esc liberam a leitura. Links internos para seções e textos, prévias incorporadas, economia de dados e movimento reduzido dispensam a reprodução automática. O endereço `/?abertura=1` permite rever a sequência. A vinheta encerra se a capa ou a ordem publicada for incompatível, se o ateliê desativar o movimento ou se a gravura demorar mais de 2,4 segundos para carregar.
+O filme partiu de uma geração do autor no Higgsfield (12 s, 1470 × 630 px, com som). A edição refez a cor em tinta ultramarina sobre marfim e preservou o dourado. O brilho do olho ganhou ouro e duas pulsações. O sol gerado saiu, e no lugar dele se abre o sol recortado de `travessia.webp`. A entrega tem 1450 × 630 px, a proporção da gravura, e nenhum áudio: MP4 H.264 de 2,5 MiB, WebM VP9 de 2,6 MiB para navegadores Chromium sem H.264 e o primeiro quadro em WebP de 118 KiB como pôster. O navegador escolhe um dos vídeos e só o baixa quando a vinheta toca.
+
+Nas composições verticais, a vinheta continua em canvas. A estrela no olho do cavalo reaparece sobre o lago e conduz à capa real do blog. Duas gravuras originais geradas para a abertura compartilham um WebP de 551 KiB. A animação dura 7,8 segundos, com limite de resolução e de quadros para reduzir o custo no celular. O filme ainda não tem um corte vertical que termine em `travessia-celular.webp`.
+
+As regras valem para as duas versões. A vinheta aparece uma vez por sessão da aba. Um toque, a rolagem ou Esc liberam a leitura. Links internos para seções e textos, prévias incorporadas, economia de dados e movimento reduzido dispensam a reprodução automática. O endereço `/?abertura=1` permite rever a sequência. A vinheta encerra se a capa ou a ordem publicada for incompatível, se o ateliê desativar o movimento, se a mídia demorar mais de 2,4 segundos para começar ou se o filme parar por mais de 1,8 segundo. O sol do filme vem da gravura da capa e herda a revisão de direitos ainda pendente para ela.
 
 ## Abertura do viajante
 

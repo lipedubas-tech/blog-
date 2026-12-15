@@ -15,6 +15,7 @@ test("o pacote de leitura contém exclusivamente recursos públicos identificado
     "art/travessia-pequena.webp", "art/travessia.webp", "components.js",
     "constellation.js", "dom.js", "experiment.js", "horizonte.webp",
     "inline.js", "landscapes.js", "reader.js", "style.css", "opening.js", "art/retorno.webp",
+    "art/retorno.mp4", "art/retorno.webm", "art/retorno-olho.webp",
   ].sort());
   const page = readFileSync("src/pages/index.astro", "utf8");
   assert.doesNotMatch(page, /server\/|DB_PATH|OWNER_EMAIL|private\/|studio\/|admin\//);
