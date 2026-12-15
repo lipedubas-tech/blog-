@@ -83,7 +83,7 @@ test("a vinheta toca uma vez, aceita pular e só repete a pedido", async ({ page
     await page.goto(f.base);
     const film = page.locator("#opening");
     await expect(film).toBeVisible();
-    // O filme toca em todas as larguras; nas composições verticais, inteiro, numa faixa.
+    // O filme toca em todas as larguras; nas composições verticais, deitado em tela cheia.
     await expect(film.locator("video")).toHaveCount(1);
     if (testInfo.project.name === "desktop") await expect(film).not.toHaveClass(/vertical/);
     else await expect(film).toHaveClass(/vertical/);
@@ -141,14 +141,22 @@ test("o filme pousa no quadro da gravura e o título surge depois", async ({ pag
   }
 });
 
-test("nas composições verticais, o filme aparece inteiro e se dissolve na capa", async ({ page }, testInfo) => {
+test("nas composições verticais, o filme cobre a tela deitado e se dissolve na capa", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "desktop", "O desktop usa a composição larga.");
   const f = await fixture();
   try {
     await page.goto(f.base + "/?abertura=1");
     const box = page.locator("#opening"), film = box.locator("video");
     await expect(box).toHaveClass(/vertical/);
-    expect(await film.evaluate((v) => getComputedStyle(v).objectFit)).toBe("contain");
+    expect(await film.evaluate((v) => getComputedStyle(v).objectFit)).toBe("cover");
+    expect(await film.evaluate((v) => getComputedStyle(v).rotate)).toBe("90deg");
+    // Girado, o filme cobre a janela inteira, sem faixas.
+    const cover = await film.evaluate((v) => {
+      const r = v.getBoundingClientRect();
+      return Math.max(Math.abs(r.left), Math.abs(r.top),
+        Math.abs(r.right - innerWidth), Math.abs(r.bottom - innerHeight));
+    });
+    expect(cover).toBeLessThan(1);
     await expect.poll(() => film.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
     await film.evaluate((v) => { v.currentTime = v.duration - 1.2; });
     await expect(box).toHaveClass(/dissolvendo/);

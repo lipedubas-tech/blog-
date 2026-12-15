@@ -370,7 +370,7 @@ body[data-theme="vinho"]:not(.dark) {
 }
 /* Nas telas largas, o filme cobre a janela com o corte da gravura. No último segundo, que é a
    própria capa, o fundo se abre e o filme pousa no quadro da gravura. Nas composições
-   verticais, o filme aparece inteiro, numa faixa centrada, e se dissolve sobre a capa. */
+   verticais, o filme cobre a tela girado em 90° e se dissolve sobre a capa. */
 #opening.film {
   --pouso: cubic-bezier(.65, 0, .35, 1);
   transition: background-color .9s ease;
@@ -384,7 +384,30 @@ body[data-theme="vinho"]:not(.dark) {
   opacity: 0;
   transition: opacity .6s ease;
 }
-#opening.vertical video { object-fit: contain; }
+/* Com o aparelho em pé, o filme é desenhado deitado e cobre a tela inteira: basta girar o
+   celular para a esquerda para vê-lo de frente. O botão e a barra de progresso giram junto. */
+#opening.vertical video {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 100dvh;
+  height: 100vw;
+  translate: -50% -50%;
+  rotate: 90deg;
+}
+#opening.vertical button {
+  right: auto;
+  left: max(1rem, env(safe-area-inset-left));
+  transform-origin: left bottom;
+  transform: rotate(90deg) translateX(-100%);
+}
+#opening.vertical::after {
+  inset: 0 auto 0 0;
+  width: 2px;
+  height: auto;
+  transform: scaleY(var(--elapsed, 0));
+  transform-origin: top;
+}
 #opening.rodando video { opacity: 1; }
 #opening.pousando { background-color: transparent; }
 #opening.pousando video {

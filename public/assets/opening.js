@@ -1,5 +1,5 @@
 // O Retorno: um filme de 10,7 s. Nas telas largas, ele cobre a janela e pousa no quadro da
-// gravura da capa. Nas composições verticais, aparece inteiro numa faixa e se dissolve na capa.
+// gravura da capa. Nas composições verticais, cobre a tela deitado (girado) e se dissolve na capa.
 const opening = document.querySelector("#opening");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 // A mesma condição que troca a gravura da capa pela composição vertical em index.astro.
@@ -82,7 +82,7 @@ function playFilm(plate) {
     setTimeout(() => start.classList.remove("retorno"), 1400);
   });
   start.classList.add("vinheta");
-  // Nas telas largas, o filme usa o corte da gravura; nas verticais, aparece inteiro, centrado.
+  // Nas telas largas, o filme usa o corte da gravura; nas verticais, cobre a tela girado.
   const fit = () => {
     opening.classList.toggle("vertical", vertical.matches);
     film.style.objectPosition = vertical.matches ? "" : getComputedStyle(plate).objectPosition;
@@ -108,7 +108,7 @@ function playFilm(plate) {
       setTimeout(() => s.finish(true), 1250);
     }, 950);
   }
-  // A capa vertical tem outra composição da gravura: a faixa se dissolve sobre ela.
+  // A capa vertical tem outra composição da gravura: o filme girado se dissolve sobre ela.
   function dissolve() {
     landing = true;
     opening.classList.add("pousando", "dissolvendo");
